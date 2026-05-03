@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
+<title>ยิ่งเจริญ — ระบบจัดส่ง</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#F5F7FA;color:#1a1a2e;min-height:100vh;}
+.app{max-width:480px;margin:0 auto;background:#fff;min-height:100vh;box-shadow:0 0 40px rgba(0,0,0,.08);}
+.header{background:#fff;border-bottom:1px solid #eee;padding:14px 16px 0;position:sticky;top:0;z-index:10;}
+.tabs{display:flex;}
+.tab-btn{flex:1;padding:10px 2px;font-size:11px;font-weight:500;border:none;background:none;cursor:pointer;border-bottom:2.5px solid transparent;color:#888;position:relative;}
+.tab-btn.active{color:#2255CC;border-bottom-color:#2255CC;}
+.badge{position:absolute;top:6px;right:8%;width:16px;height:16px;border-radius:50%;background:#EF4444;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center;}
+.content{padding:16px;}
+.section{background:#EEF4FF;border:1.5px solid #6B9FFF;border-radius:12px;padding:14px 16px;margin-bottom:14px;}
+.sec-label{font-size:10px;font-weight:600;color:#3366CC;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;}
+select,input[type=text],input[type=number],input[type=tel],input[type=date]{width:100%;font-size:14px;padding:9px 10px;border:1px solid #6B9FFF;border-radius:8px;background:#fff;color:#1a1a2e;outline:none;-webkit-appearance:none;appearance:none;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+label{font-size:12px;font-weight:500;color:#3366CC;display:block;margin-bottom:4px;}
+.hint{margin-top:8px;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:500;}
+.hint.green{background:#DCFCE7;border:1px solid #86EFAC;color:#15803D;}
+.hint.yellow{background:#FEF9C3;border:1px solid #FDE047;color:#854D0E;}
+.hint.red{background:#FEE2E2;border:1px solid #FCA5A5;color:#991B1B;}
+.hint.blue{background:#EEF4FF;border:1px solid #6B9FFF;color:#2255CC;}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;}
+.toggle-btn{padding:7px 16px;border-radius:20px;border:none;font-weight:600;font-size:13px;cursor:pointer;flex-shrink:0;margin-left:12px;}
+.toggle-btn.urgent{background:#EF4444;color:#fff;}
+.toggle-btn.noturgent{background:#E5E7EB;color:#555;}
+.truck-row{display:flex;gap:8px;margin-top:8px;}
+.truck-btn{flex:1;padding:7px 0;font-size:12px;border-radius:8px;border:1px solid #6B9FFF;background:#fff;color:#3366CC;cursor:pointer;font-weight:500;}
+.truck-btn.active{background:#2255CC;color:#fff;border-color:#2255CC;}
+.upload-btn{width:100%;padding:12px;border:1.5px dashed #6B9FFF;border-radius:8px;background:#fff;font-size:14px;color:#3366CC;cursor:pointer;font-weight:500;text-align:center;}
+.img-preview{position:relative;}
+.img-preview img{width:100%;border-radius:8px;border:1px solid #6B9FFF;display:block;}
+.img-change{position:absolute;top:8px;right:8px;background:#fff;border:1px solid #6B9FFF;border-radius:6px;font-size:11px;padding:4px 10px;cursor:pointer;color:#3366CC;}
+.btn-primary{width:100%;padding:14px;font-size:15px;font-weight:600;border-radius:12px;border:none;cursor:pointer;}
+.btn-primary.on{background:#2255CC;color:#fff;}
+.btn-primary.off{background:#E5E7EB;color:#aaa;cursor:not-allowed;}
+.btn-secondary{width:100%;padding:11px;font-size:13px;border-radius:12px;border:1px solid #ddd;background:none;color:#666;cursor:pointer;margin-top:10px;}
+.btn-danger{width:100%;padding:10px;font-size:13px;border-radius:12px;border:1px solid #FCA5A5;background:#FFF0F0;color:#CC2222;cursor:pointer;margin-top:8px;}
+.promo{background:#F0FFF5;border:1px solid #6FD9A0;border-radius:10px;padding:10px 14px;margin-bottom:14px;display:flex;gap:10px;align-items:center;}
+.promo p{font-size:12px;color:#1A7F4B;margin:0;}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:flex;align-items:flex-end;justify-content:center;}
+.sheet{width:100%;max-width:480px;background:#fff;border-radius:20px 20px 0 0;padding:24px 20px 32px;animation:slideUp .28s ease;max-height:92vh;overflow-y:auto;}
+.handle{width:40px;height:4px;background:#ddd;border-radius:2px;margin:0 auto 20px;display:block;}
+@keyframes slideUp{from{transform:translateY(60px);opacity:0}to{transform:translateY(0);opacity:1}}
+.result-box{border-radius:12px;padding:14px 16px;margin:14px 0;}
+.result-box.free{background:#F0FFF5;border:1.5px solid #6FD9A0;}
+.result-box.paid{background:#FFF0F0;border:1.5px solid #FFB3B3;}
+.bdown-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:.5px solid rgba(0,0,0,.06);}
+.bdown-row span:first-child{font-size:13px;color:#666;}
+.bdown-row span:last-child{font-size:13px;font-weight:500;}
+.form-grp{margin-bottom:12px;}
+.form-grp label{font-size:12px;font-weight:600;color:#3366CC;display:block;margin-bottom:4px;}
+.form-grp input,.form-grp select{width:100%;font-size:14px;padding:9px 12px;background:#EEF4FF;border:1px solid #6B9FFF;border-radius:8px;outline:none;-webkit-appearance:none;appearance:none;}
+.filter-row{display:flex;gap:5px;margin-bottom:16px;flex-wrap:wrap;}
+.filter-btn{flex:1;padding:6px 4px;font-size:11px;border-radius:20px;border:1px solid #ddd;background:#F5F7FA;color:#666;cursor:pointer;font-weight:500;text-align:center;min-width:44px;}
+.filter-btn.active{background:#2255CC;color:#fff;border-color:#2255CC;}
+.amp-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#2255CC;padding:3px 12px;background:#EEF4FF;border-radius:20px;border:1px solid #6B9FFF;margin-bottom:8px;}
+.qcard{background:#fff;border:.5px solid #e5e7eb;border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.04);}
+.qcard.cancelled{opacity:.6;border-color:#FCA5A5;background:#FFF8F8;}
+.qhead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;}
+.qname{font-size:14px;font-weight:600;}
+.qbill{font-size:11px;color:#888;margin-top:1px;}
+.qmeta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#888;margin-bottom:8px;flex-wrap:wrap;gap:4px;}
+.pay-pill{font-size:10px;padding:2px 8px;border-radius:12px;font-weight:500;}
+.done-lbl{font-size:11px;color:#10B981;text-align:center;padding:4px 0;}
+.analyze-btn{width:100%;padding:13px;font-size:15px;font-weight:600;border-radius:12px;border:none;background:#2255CC;color:#fff;cursor:pointer;margin-bottom:14px;}
+.bill-card{background:#fff;border:.5px solid #ddd;border-radius:12px;padding:14px;margin-bottom:14px;}
+.err{font-size:12px;color:#DC2626;margin:0 0 10px;}
+.empty{text-align:center;padding:48px 0;color:#aaa;font-size:14px;}
+.status-steps{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap;}
+.status-step{flex:1;padding:6px 2px;border-radius:8px;border:1.5px solid;font-size:10px;font-weight:600;text-align:center;cursor:pointer;min-width:60px;}
+/* PIN */
+.pin-screen{position:fixed;inset:0;background:#1a1a2e;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;}
+.pin-logo{font-size:26px;font-weight:700;color:#fff;}
+.pin-sub{font-size:13px;color:#6B9FFF;}
+.pin-dots{display:flex;gap:14px;}
+.pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid #6B9FFF;background:transparent;transition:all .15s;}
+.pin-dot.filled{background:#6B9FFF;}
+.pin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:240px;}
+.pin-btn{height:60px;border-radius:14px;border:1.5px solid #2a2a4a;background:#252540;color:#fff;font-size:22px;font-weight:500;cursor:pointer;}
+.pin-btn:active{background:#6B9FFF;}
+.pin-err{color:#EF4444;font-size:13px;height:18px;}
+/* photo overlay */
+.photo-ov{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;}
+.photo-grid-ov{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%;max-width:340px;}
+.photo-thumb{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;border:1.5px solid #555;background:#333;}
+.photo-thumb img{width:100%;height:100%;object-fit:cover;}
+.photo-thumb .rm{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.7);color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:11px;cursor:pointer;}
+.photo-add-btn{aspect-ratio:1;border-radius:8px;border:1.5px dashed #6B9FFF;background:#1a2a3a;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#6B9FFF;font-size:22px;}
+/* crew */
+.crew-sel{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.crew-chip{padding:5px 10px;border-radius:20px;border:1px solid #ddd;background:#F5F7FA;font-size:12px;cursor:pointer;user-select:none;}
+.crew-chip.sel{background:#2255CC;color:#fff;border-color:#2255CC;}
+/* search dropdown */
+.dest-dd{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #6B9FFF;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.12);z-index:50;max-height:220px;overflow-y:auto;margin-top:4px;display:none;}
+.dest-dd-item{padding:10px 14px;cursor:pointer;border-bottom:.5px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center;}
+.dest-dd-item:hover{background:#EEF4FF;}
+/* sync indicator */
+.sync-pill{position:fixed;top:8px;right:8px;z-index:50;font-size:10px;padding:3px 9px;border-radius:20px;font-weight:600;display:flex;align-items:center;gap:5px;box-shadow:0 1px 3px rgba(0,0,0,.1);}
+.sync-pill.online{background:#DCFCE7;color:#15803D;}
+.sync-pill.syncing{background:#FEF9C3;color:#854D0E;}
+.sync-pill.offline{background:#FEE2E2;color:#991B1B;}
+.sync-pill .dot{width:6px;height:6px;border-radius:50%;background:currentColor;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.sync-pill.syncing .dot{animation:pulse 1s infinite;}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- PIN -->
+  <div id="pin-screen" class="pin-screen">
+    <div class="pin-logo">ยิ่งเจริญ</div>
+    <div class="pin-sub">ระบบจัดส่ง — กรุณาใส่รหัส 4 หลัก</div>
+    <div class="pin-dots"><div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div><div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div></div>
+    <div class="pin-err" id="pin-err"></div>
+    <div class="pin-grid">
+      <button class="pin-btn" onclick="pinPress('1')">1</button><button class="pin-btn" onclick="pinPress('2')">2</button><button class="pin-btn" onclick="pinPress('3')">3</button>
+      <button class="pin-btn" onclick="pinPress('4')">4</button><button class="pin-btn" onclick="pinPress('5')">5</button><button class="pin-btn" onclick="pinPress('6')">6</button>
+      <button class="pin-btn" onclick="pinPress('7')">7</button><button class="pin-btn" onclick="pinPress('8')">8</button><button class="pin-btn" onclick="pinPress('9')">9</button>
+      <button class="pin-btn" style="font-size:13px;" onclick="pinPress('clear')">ล้าง</button><button class="pin-btn" onclick="pinPress('0')">0</button><button class="pin-btn" onclick="pinPress('del')">⌫</button>
+    </div>
+  </div>
+
+  <!-- Sync indicator -->
+  <div id="sync-pill" class="sync-pill online" onclick="manualSync()" title="แตะเพื่อ sync ใหม่"><span class="dot"></span><span id="sync-text">Online</span></div>
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1 style="font-size:16px;font-weight:600;margin-bottom:12px;">ยิ่งเจริญ — ระบบจัดส่ง</h1>
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-calc" onclick="switchTab('calc')">คำนวณค่าส่ง</button>
+      <button class="tab-btn" id="tab-bill" onclick="switchTab('bill')">บิลส่งของ</button>
+      <button class="tab-btn" id="tab-queue" onclick="switchTab('queue')">คิวจัดส่ง<span class="badge" id="queue-badge" style="display:none">0</span></button>
+      <button class="tab-btn" id="tab-summary" onclick="switchTab('summary')">สรุปวัน</button>
+    </div>
+  </div>
+
+  <!-- CALC -->
+  <div class="content" id="page-calc">
+    <div class="promo"><span>🎁</span><p>ไม่รีบ ≤20 กม. ฟรีรอคิว · >20 กม. คิดไป-กลับ หัก 20 กม.ฟรี</p></div>
+    <!-- ค้นหาปลายทาง -->
+    <div class="section">
+      <div class="sec-label">1 — ปลายทาง</div>
+      <div style="position:relative;margin-bottom:10px;">
+        <input type="text" id="dest-search" placeholder="🔍 พิมพ์ชื่อตำบล อำเภอ หรือจังหวัด..." oninput="onDestSearch(this.value)" autocomplete="off" style="font-size:14px;padding:10px 14px;border:1.5px solid #6B9FFF;border-radius:10px;"/>
+        <div class="dest-dd" id="dest-dd"></div>
+      </div>
+      <div class="grid2" style="margin-bottom:8px;">
+        <div><label>จังหวัด</label><select id="sel-province" onchange="onProvinceChange()"><option value="">— เลือก —</option></select></div>
+        <div><label>อำเภอ</label><select id="sel-amphoe" onchange="onAmphoeChange()" disabled><option value="">— เลือก —</option></select></div>
+      </div>
+      <label>ตำบล</label><select id="sel-tambon" onchange="onTambonChange()" disabled><option value="">— เลือก —</option></select>
+      <div id="dist-hint" style="display:none;margin-top:8px;font-size:12px;color:#3366CC;"></div>
+    </div>
+    <!-- ยอดขาย -->
+    <div class="section">
+      <div class="sec-label">2 — ยอดขาย (บาท)</div>
+      <div style="position:relative"><input type="number" id="inp-sale" placeholder="0.00" oninput="updateHints()" style="padding-right:36px;font-size:22px;font-weight:600;"/><span style="position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:15px;color:#3366CC;font-weight:600;">฿</span></div>
+      <div id="sale-hint" style="display:none;margin-top:8px;"></div>
+    </div>
+    <!-- รีบ -->
+    <div id="urgent-sec" class="section" style="display:none;">
+      <div class="toggle-row">
+        <div><p style="font-size:13px;font-weight:600;color:#3366CC;">ลูกค้ารีบหรือไม่?</p><p style="font-size:12px;color:#666;margin-top:2px;">รีบ = คิดตามจริง · ไม่รีบ = รอคิว/คิดแค่ส่วนเกิน</p></div>
+        <button class="toggle-btn noturgent" id="urgent-btn" onclick="toggleUrgent()">ไม่รีบ</button>
+      </div>
+    </div>
+    <!-- ถ่ายบิล -->
+    <div class="section">
+      <div class="sec-label">3 — ถ่ายบิล + เลือกรถ <span style="font-weight:400;text-transform:none;color:#6B9FFF;font-size:10px;">(ไม่บังคับ)</span></div>
+      <input type="file" id="bill-file" accept="image/*" capture="environment" style="display:none" onchange="onBillFile(this)"/>
+      <div id="bill-up" class="upload-btn" onclick="document.getElementById('bill-file').click()">ถ่ายหรืออัปโหลดบิล (AI เลือกรถให้)</div>
+      <div id="bill-prev" style="display:none" class="img-preview"><img id="bill-img" src=""/><button class="img-change" onclick="clearBill()">เปลี่ยน</button></div>
+      <div class="truck-row"><button class="truck-btn active" id="trk-auto" onclick="setTruck('')">AI เลือก</button><button class="truck-btn" id="trk-pickup" onclick="setTruck('pickup')">กระบะ</button><button class="truck-btn" id="trk-6wheel" onclick="setTruck('6wheel')">6 ล้อ</button></div>
+    </div>
+    <div id="calc-err" class="err" style="display:none;"></div>
+    <button class="btn-primary off" id="calc-btn" onclick="doCalc()">คำนวณค่าส่ง</button>
+  </div>
+
+  <!-- BILL -->
+  <div class="content" id="page-bill" style="display:none">
+    <p style="font-size:13px;color:#666;margin-bottom:16px;">ถ่ายรูปบิล AI จะดึงข้อมูลและประมาณน้ำหนักให้อัตโนมัติ</p>
+    <div class="section">
+      <div class="sec-label">ถ่ายหรืออัปโหลดบิล <span style="font-weight:400;text-transform:none;color:#6B9FFF;font-size:10px;">(สูงสุด 10 รูป)</span></div>
+      <input type="file" id="bill2-file" accept="image/*" capture="environment" style="display:none" onchange="onBill2File(this)" multiple/>
+      <div id="bill2-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px;"></div>
+      <div id="bill2-up" class="upload-btn" onclick="document.getElementById('bill2-file').click()">📷 ถ่ายหรืออัปโหลดบิล</div>
+    </div>
+    <div id="bill2-err" class="err" style="display:none;"></div>
+    <button id="analyze-btn" class="analyze-btn" style="display:none" onclick="parseBill()">วิเคราะห์บิลด้วย AI (ใช้รูปแรก)</button>
+    <div id="bill-result" style="display:none"></div>
+  </div>
+
+  <!-- QUEUE -->
+  <div class="content" id="page-queue" style="display:none">
+    <div class="filter-row">
+      <div class="filter-btn active" id="qf-all" onclick="setQFilter('all')">ทั้งหมด</div>
+      <div class="filter-btn" id="qf-waiting" onclick="setQFilter('waiting')">รอ</div>
+      <div class="filter-btn" id="qf-loading" onclick="setQFilter('loading')">ขึ้นของ</div>
+      <div class="filter-btn" id="qf-departed" onclick="setQFilter('departed')">ออกแล้ว</div>
+      <div class="filter-btn" id="qf-delivered" onclick="setQFilter('delivered')">ส่งแล้ว</div>
+      <div class="filter-btn" id="qf-cancelled" onclick="setQFilter('cancelled')">ยกเลิก</div>
+    </div>
+    <div id="queue-list"></div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="content" id="page-summary" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <p style="font-size:15px;font-weight:600;">สรุปท้ายวัน</p>
+      <input type="date" id="summary-date" onchange="renderSummary()" style="font-size:13px;padding:6px 10px;border:1px solid #6B9FFF;border-radius:8px;background:#EEF4FF;width:auto;"/>
+    </div>
+    <div id="summary-content"></div>
+    <button onclick="sendSummaryToLine()" style="width:100%;padding:12px;font-size:14px;font-weight:600;border-radius:12px;border:none;background:#06C755;color:#fff;cursor:pointer;margin-top:8px;">📤 ส่งสรุปไปไลน์กลุ่ม</button>
+  </div>
+</div>
+
+<!-- POPUP: ผลคำนวณ -->
+<div class="overlay" id="pop-result" style="display:none" onclick="closePop('pop-result')">
+  <div class="sheet" onclick="event.stopPropagation()"><span class="handle"></span><div id="pop-result-html"></div></div>
+</div>
+
+<!-- POPUP: ยืนยัน + ถ่ายรูปบิล -->
+<div class="overlay" id="pop-confirm" style="display:none">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <span class="handle"></span>
+    <p style="font-size:16px;font-weight:600;margin-bottom:6px;">📋 ข้อมูลลูกค้า</p>
+    <p style="font-size:12px;color:#666;margin-bottom:14px;">ถ่ายรูปบิลให้ AI ดึงข้อมูล หรือกรอกเองได้เลย</p>
+    <div style="background:#EEF4FF;border:1.5px solid #6B9FFF;border-radius:12px;padding:12px;margin-bottom:14px;">
+      <p style="font-size:11px;font-weight:600;color:#3366CC;margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em;">ถ่ายรูปบิล (ไม่บังคับ — สูงสุด 5 รูป)</p>
+      <input type="file" id="cb-file" accept="image/*" capture="environment" style="display:none" onchange="onCBFile(this)" multiple/>
+      <div id="cb-grid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:8px;"></div>
+      <div id="cb-up" class="upload-btn" style="padding:10px;" onclick="document.getElementById('cb-file').click()">📷 ถ่ายหรืออัปโหลดบิล</div>
+      <button id="cb-analyze-btn" style="display:none;width:100%;padding:9px;margin-top:8px;font-size:13px;font-weight:600;border-radius:10px;border:none;background:#2255CC;color:#fff;cursor:pointer;" onclick="analyzeCB()">🔍 AI ดึงข้อมูลจากบิล</button>
+    </div>
+    <div class="form-grp"><label>เลขบิล *</label><input type="text" id="cb-bill" placeholder="INV-2025-001"/></div>
+    <div class="form-grp"><label>รหัสลูกค้า</label><input type="text" id="cb-custid" placeholder="C0012"/></div>
+    <div class="form-grp"><label>ชื่อลูกค้า *</label><input type="text" id="cb-name" placeholder="ชื่อ-นามสกุล"/></div>
+    <div class="form-grp"><label>เบอร์โทร</label><input type="tel" id="cb-phone" placeholder="08x-xxx-xxxx"/></div>
+    <div class="form-grp"><label>ที่อยู่จัดส่ง</label><input type="text" id="cb-addr" placeholder="บ้านเลขที่ หมู่ ถนน"/></div>
+    <div class="form-grp"><label>สถานะชำระ</label>
+      <select id="cb-pay"><option value="ชำระแล้ว">ชำระแล้ว</option><option value="เก็บปลายทาง">เก็บปลายทาง</option><option value="ชำระแล้วบางส่วน">ชำระแล้วบางส่วน</option><option value="ค้างจ่าย">ค้างจ่าย</option></select>
+    </div>
+    <div class="form-grp"><label>📅 วันที่จัดส่ง</label><input type="date" id="cb-date"/></div>
+    <div id="cb-err" class="err" style="display:none;"></div>
+    <button class="btn-primary on" style="margin-top:6px;" onclick="confirmCB()">✅ เพิ่มเข้าคิวจัดส่ง</button>
+    <button class="btn-secondary" onclick="closePop('pop-confirm')">ยกเลิก</button>
+  </div>
+</div>
+
+<!-- POPUP: ออกจากร้าน -->
+<div class="overlay" id="pop-departed" style="display:none">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <span class="handle"></span>
+    <p style="font-size:16px;font-weight:600;margin-bottom:4px;">🚚 รถออกจากร้าน</p>
+    <p style="font-size:12px;color:#666;margin-bottom:14px;">กรอกข้อมูลรถและพนักงานก่อนออกเดินทาง</p>
+    <div class="form-grp"><label>ทะเบียนรถ *</label>
+      <select id="dep-truck">
+        <option value="">— เลือกทะเบียน —</option>
+        <option value="81-0711 เลย|รถเดรน 6 ล้อ">81-0711 เลย — รถเดรน 6 ล้อ</option>
+        <option value="81-5694 เลย|รถดั้ม 6 ล้อ">81-5694 เลย — รถดั้ม 6 ล้อ</option>
+        <option value="82-5676 เลย|รถเดรน 6 ล้อ">82-5676 เลย — รถเดรน 6 ล้อ</option>
+        <option value="82-6461 เลย|ดั้มเล็ก 6 ล้อ">82-6461 เลย — ดั้มเล็ก 6 ล้อ</option>
+        <option value="บด-1161 เลย|กระบะ">บด-1161 เลย — กระบะ</option>
+        <option value="บพ-9316 เลย|กระบะ">บพ-9316 เลย — กระบะ</option>
+        <option value="บม-4377 เลย|กระบะ">บม-4377 เลย — กระบะ</option>
+        <option value="4มง 5574 กทม.|กระบะ">4มง 5574 กทม. — กระบะ</option>
+        <option value="บด-9383 เลย|กระบะ">บด-9383 เลย — กระบะ</option>
+      </select>
+    </div>
+    <div class="form-grp"><label>เลขไมล์ก่อนออก *</label><input type="number" id="dep-mile" placeholder="เช่น 123456"/></div>
+    <div class="form-grp">
+      <label>พนักงานส่งของ (สูงสุด 4 คน)</label>
+      <div class="crew-sel" id="crew-grid"></div>
+      <p id="crew-count" style="font-size:11px;color:#888;margin-top:6px;"></p>
+    </div>
+    <div id="dep-err" class="err" style="display:none;"></div>
+    <button class="btn-primary on" style="margin-top:8px;" onclick="confirmDep()">ยืนยัน — ออกจากร้านแล้ว</button>
+    <button class="btn-secondary" onclick="closePop('pop-departed')">ยกเลิก</button>
+  </div>
+</div>
+
+<!-- POPUP: ส่งถึงแล้ว -->
+<div class="overlay" id="pop-delivered" style="display:none">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <span class="handle"></span>
+    <p style="font-size:16px;font-weight:600;margin-bottom:14px;">✅ ถึงลูกค้าแล้ว</p>
+    <div class="form-grp"><label>เลขไมล์หลังส่ง *</label><input type="number" id="del-mile" placeholder="เช่น 123520"/></div>
+    <div id="del-err" class="err" style="display:none;"></div>
+    <button class="btn-primary on" onclick="openDelPhoto()">📷 ถ่ายรูปยืนยัน (ต่อไป)</button>
+    <button class="btn-secondary" onclick="closePop('pop-delivered')">ยกเลิก</button>
+  </div>
+</div>
+
+<!-- MULTI PHOTO OVERLAY -->
+<div class="photo-ov" id="photo-ov" style="display:none">
+  <p id="photo-ov-title" style="color:#fff;font-size:15px;font-weight:600;"></p>
+  <div class="photo-grid-ov" id="photo-ov-grid"></div>
+  <input type="file" id="photo-file" accept="image/*" capture="environment" style="display:none" onchange="handleMultiPhoto(this)"/>
+  <button style="padding:12px 32px;font-size:15px;font-weight:600;border-radius:12px;border:none;background:#10B981;color:#fff;cursor:pointer;" onclick="document.getElementById('photo-file').click()">📷 ถ่ายรูป</button>
+  <button id="photo-confirm-btn" style="padding:10px 28px;font-size:14px;font-weight:600;border-radius:12px;border:none;background:#2255CC;color:#fff;cursor:pointer;display:none;" onclick="confirmPhotos()">✓ ยืนยัน</button>
+  <button style="padding:9px 24px;font-size:13px;border-radius:12px;border:1px solid #fff;background:none;color:#fff;cursor:pointer;" onclick="cancelPhotos()">ยกเลิก</button>
+</div>
+
+<script>
+// ===== CONFIG =====
+var LINE_TOKEN='t1A27Pp3YBXnAbcv+ha9jz9HsQVcZrpE/GKs9p3Ei5y9I9MtxU1d07908X9RUPPWiC4NwQGbrBrQxfprlAayLUfWcu0U6br6iVH098PN0TFHAx8HdGP23BTOnLunNIozylNgvQkIxZxlBLeCl+KYYgdB04t89/1O/w1cDnyilFU=';
+var LINE_GROUP='C7482ccf7b89b11ab4af766c5a8a1618f';
+var PIN='2517';
+var DIESEL=42, KML={pickup:10,'6wheel':4};
+var SHOP_LAT=17.133455837097806, SHOP_LNG=101.8555014020307;
+var STAFF=['ไป้','แมน','มี','ดานอม','เอ','ภู','ดำ','ต้น','เด','แพท','แต๋ว','หนิง','วิว','อาร์ม','อาร์ด','ปุ๊กกี้','พลอย','ยุ่','บิ้ม','โดโด้','พร','บอม','อาร์ดใหม่','ไอซ์','เอิร์น','ภูมิ','อิง','ธนิดาริน','ออย'];
+var SELLERS=['แต้วพิม','สุ','หนิง','ส้ม','ฟ้า','ไปรท์','พลอย','อิง','แต้ววรรณ','ออย','ปุ๊กกี้','ตาร์'];
+
+// ===== APPS SCRIPT API =====
+// **สำคัญ: แก้ URL นี้ให้ตรงกับ Web App URL ของคุณหลัง deploy**
+var API_URL='https://script.google.com/macros/s/AKfycbzjBQTEdXR_wwqxEy-UincvfI0UfSiUakbcwypZNQN6PXSWMq50WB6ahLqfazoEOTjG/exec';
+var SYNC_INTERVAL_MS=15000; // pull ทุก 15 วิ
+var SYNC_STATUS='online'; // online | syncing | offline
+
+// ===== TAMBON DATA (เหมือนเดิม) =====
+var ALL_T=[
+  {t:'กุดป่อง',a:'เมืองเลย',p:'เลย',lat:17.493,lng:101.732},{t:'เมือง',a:'เมืองเลย',p:'เลย',lat:17.523,lng:101.705},{t:'นาอ้อ',a:'เมืองเลย',p:'เลย',lat:17.582,lng:101.732},{t:'กกดู่',a:'เมืองเลย',p:'เลย',lat:17.604,lng:101.635},{t:'น้ำหมาน',a:'เมืองเลย',p:'เลย',lat:17.525,lng:101.646},{t:'เสี้ยว',a:'เมืองเลย',p:'เลย',lat:17.458,lng:101.636},{t:'นาอาน',a:'เมืองเลย',p:'เลย',lat:17.460,lng:101.741},{t:'นาโป่ง',a:'เมืองเลย',p:'เลย',lat:17.408,lng:101.688},{t:'นาดินดำ',a:'เมืองเลย',p:'เลย',lat:17.455,lng:101.842},{t:'น้ำสวย',a:'เมืองเลย',p:'เลย',lat:17.613,lng:101.852},{t:'ชัยพฤกษ์',a:'เมืองเลย',p:'เลย',lat:17.523,lng:101.777},{t:'นาแขม',a:'เมืองเลย',p:'เลย',lat:17.687,lng:101.660},{t:'ศรีสองรัก',a:'เมืองเลย',p:'เลย',lat:17.642,lng:101.769},{t:'กกทอง',a:'เมืองเลย',p:'เลย',lat:17.519,lng:101.562},
+  {t:'นาด้วง',a:'นาด้วง',p:'เลย',lat:17.500,lng:102.043},{t:'นาดอกคำ',a:'นาด้วง',p:'เลย',lat:17.591,lng:101.990},{t:'ท่าสะอาด',a:'นาด้วง',p:'เลย',lat:17.497,lng:101.917},{t:'ท่าสวรรค์',a:'นาด้วง',p:'เลย',lat:17.432,lng:101.940},
+  {t:'เชียงคาน',a:'เชียงคาน',p:'เลย',lat:17.881,lng:101.665},{t:'ธาตุ',a:'เชียงคาน',p:'เลย',lat:17.738,lng:101.847},{t:'นาซ่าว',a:'เชียงคาน',p:'เลย',lat:17.814,lng:101.663},{t:'เขาแก้ว',a:'เชียงคาน',p:'เลย',lat:17.820,lng:101.781},{t:'ปากตม',a:'เชียงคาน',p:'เลย',lat:17.768,lng:101.554},{t:'บุฮม',a:'เชียงคาน',p:'เลย',lat:17.958,lng:101.780},{t:'จอมศรี',a:'เชียงคาน',p:'เลย',lat:17.763,lng:101.735},{t:'หาดทรายขาว',a:'เชียงคาน',p:'เลย',lat:17.743,lng:101.658},
+  {t:'ปากชม',a:'ปากชม',p:'เลย',lat:17.960,lng:101.902},{t:'เชียงกลม',a:'ปากชม',p:'เลย',lat:17.851,lng:101.962},{t:'หาดคัมภีร์',a:'ปากชม',p:'เลย',lat:18.111,lng:102.010},{t:'ห้วยบ่อซืน',a:'ปากชม',p:'เลย',lat:17.730,lng:101.986},{t:'ห้วยพิชัย',a:'ปากชม',p:'เลย',lat:18.017,lng:101.971},{t:'ชมเจริญ',a:'ปากชม',p:'เลย',lat:17.700,lng:101.922},
+  {t:'ด่านซ้าย',a:'ด่านซ้าย',p:'เลย',lat:17.267,lng:101.155},{t:'ปากหมัน',a:'ด่านซ้าย',p:'เลย',lat:17.483,lng:101.223},{t:'นาดี',a:'ด่านซ้าย',p:'เลย',lat:17.420,lng:101.154},{t:'โคกงาม',a:'ด่านซ้าย',p:'เลย',lat:17.385,lng:101.233},{t:'โพนสูง',a:'ด่านซ้าย',p:'เลย',lat:17.277,lng:101.282},{t:'อิปุ่ม',a:'ด่านซ้าย',p:'เลย',lat:17.187,lng:101.254},{t:'กกสะทอน',a:'ด่านซ้าย',p:'เลย',lat:17.041,lng:101.090},{t:'โป่ง',a:'ด่านซ้าย',p:'เลย',lat:17.156,lng:101.198},{t:'วังยาว',a:'ด่านซ้าย',p:'เลย',lat:17.210,lng:101.328},{t:'นาหอ',a:'ด่านซ้าย',p:'เลย',lat:17.331,lng:101.142},
+  {t:'นาแห้ว',a:'นาแห้ว',p:'เลย',lat:17.484,lng:101.066},{t:'แสงภา',a:'นาแห้ว',p:'เลย',lat:17.507,lng:100.965},{t:'นาพึง',a:'นาแห้ว',p:'เลย',lat:17.416,lng:101.027},{t:'นามาลา',a:'นาแห้ว',p:'เลย',lat:17.336,lng:101.071},{t:'เหล่ากอหก',a:'นาแห้ว',p:'เลย',lat:17.485,lng:100.864},
+  {t:'หนองบัว',a:'ภูเรือ',p:'เลย',lat:17.454,lng:101.371},{t:'ท่าศาลา',a:'ภูเรือ',p:'เลย',lat:17.391,lng:101.463},{t:'ร่องจิก',a:'ภูเรือ',p:'เลย',lat:17.346,lng:101.333},{t:'ปลาบ่า',a:'ภูเรือ',p:'เลย',lat:17.318,lng:101.439},{t:'ลาดค่าง',a:'ภูเรือ',p:'เลย',lat:17.497,lng:101.285},{t:'สานตม',a:'ภูเรือ',p:'เลย',lat:17.460,lng:101.482},
+  {t:'ท่าลี่',a:'ท่าลี่',p:'เลย',lat:17.573,lng:101.412},{t:'หนองผือ',a:'ท่าลี่',p:'เลย',lat:17.678,lng:101.448},{t:'อาฮี',a:'ท่าลี่',p:'เลย',lat:17.636,lng:101.347},{t:'น้ำแคม',a:'ท่าลี่',p:'เลย',lat:17.676,lng:101.527},{t:'โคกใหญ่',a:'ท่าลี่',p:'เลย',lat:17.556,lng:101.491},{t:'น้ำทูน',a:'ท่าลี่',p:'เลย',lat:17.592,lng:101.288},
+  {t:'วังสะพุง',a:'วังสะพุง',p:'เลย',lat:17.296,lng:101.746},{t:'ทรายขาว',a:'วังสะพุง',p:'เลย',lat:17.213,lng:101.535},{t:'หนองหญ้าปล้อง',a:'วังสะพุง',p:'เลย',lat:17.234,lng:101.926},{t:'หนองงิ้ว',a:'วังสะพุง',p:'เลย',lat:17.374,lng:101.571},{t:'ปากปวน',a:'วังสะพุง',p:'เลย',lat:17.357,lng:101.739},{t:'ผาน้อย',a:'วังสะพุง',p:'เลย',lat:17.351,lng:101.831},{t:'ผาบิ้ง',a:'วังสะพุง',p:'เลย',lat:17.193,lng:101.773},{t:'เขาหลวง',a:'วังสะพุง',p:'เลย',lat:17.336,lng:101.674},{t:'โคกขมิ้น',a:'วังสะพุง',p:'เลย',lat:17.171,lng:101.938},{t:'ศรีสงคราม',a:'วังสะพุง',p:'เลย',lat:17.254,lng:101.799},
+  {t:'ศรีฐาน',a:'ภูกระดึง',p:'เลย',lat:16.880,lng:101.771},{t:'ผานกเค้า',a:'ภูกระดึง',p:'เลย',lat:16.896,lng:101.986},{t:'ห้วยส้ม',a:'ภูกระดึง',p:'เลย',lat:16.937,lng:101.939},{t:'ภูกระดึง',a:'ภูกระดึง',p:'เลย',lat:16.971,lng:101.850},
+  {t:'ภูหอ',a:'ภูหลวง',p:'เลย',lat:17.135,lng:101.629},{t:'หนองคัน',a:'ภูหลวง',p:'เลย',lat:17.141,lng:101.701},{t:'ห้วยสีเสียด',a:'ภูหลวง',p:'เลย',lat:17.138,lng:101.740},{t:'เลยวังไสย์',a:'ภูหลวง',p:'เลย',lat:17.086,lng:101.549},{t:'แก่งศรีภูมิ',a:'ภูหลวง',p:'เลย',lat:17.049,lng:101.678},
+  {t:'ผาขาว',a:'ผาขาว',p:'เลย',lat:17.019,lng:101.960},{t:'ท่าช้างคล้อง',a:'ผาขาว',p:'เลย',lat:17.019,lng:102.090},{t:'โนนปอแดง',a:'ผาขาว',p:'เลย',lat:16.983,lng:101.985},{t:'โนนป่าซาง',a:'ผาขาว',p:'เลย',lat:17.102,lng:102.052},{t:'บ้านเพิ่ม',a:'ผาขาว',p:'เลย',lat:17.100,lng:101.938},
+  {t:'เอราวัณ',a:'เอราวัณ',p:'เลย',lat:17.373,lng:101.892},{t:'ผาอินทร์แปลง',a:'เอราวัณ',p:'เลย',lat:17.303,lng:101.962},{t:'ผาสามยอด',a:'เอราวัณ',p:'เลย',lat:17.228,lng:102.066},{t:'ทรัพย์ไพวัลย์',a:'เอราวัณ',p:'เลย',lat:17.193,lng:101.994},
+  {t:'หนองหิน',a:'หนองหิน',p:'เลย',lat:17.112,lng:101.860},{t:'ตาดข่า',a:'หนองหิน',p:'เลย',lat:17.033,lng:101.879},{t:'ปวนพุ',a:'หนองหิน',p:'เลย',lat:17.031,lng:101.741},
+  {t:'หนองบัวลำภู',a:'เมืองหนองบัวลำภู',p:'หนองบัวลำภู',lat:17.204,lng:102.441},{t:'หนองภัยศูนย์',a:'เมืองหนองบัวลำภู',p:'หนองบัวลำภู',lat:17.218,lng:102.461},{t:'โพธิ์ชัย',a:'เมืองหนองบัวลำภู',p:'หนองบัวลำภู',lat:17.190,lng:102.420},{t:'หนองสวรรค์',a:'เมืองหนองบัวลำภู',p:'หนองบัวลำภู',lat:17.230,lng:102.480},{t:'นามะเฟือง',a:'เมืองหนองบัวลำภู',p:'หนองบัวลำภู',lat:17.170,lng:102.400},{t:'บ้านขาม',a:'เมืองหนองบัวลำภู',p:'หนองบัวลำภู',lat:17.160,lng:102.450},{t:'โนนทัน',a:'เมืองหนองบัวลำภู',p:'หนองบัวลำภู',lat:17.200,lng:102.460},{t:'หนองวัวซอ',a:'เมืองหนองบัวลำภู',p:'หนองบัวลำภู',lat:17.240,lng:102.430},
+  {t:'นากอก',a:'ศรีบุญเรือง',p:'หนองบัวลำภู',lat:17.010,lng:102.470},{t:'ยางหล่อ',a:'ศรีบุญเรือง',p:'หนองบัวลำภู',lat:16.980,lng:102.450},{t:'โนนสะอาด',a:'ศรีบุญเรือง',p:'หนองบัวลำภู',lat:16.960,lng:102.480},{t:'ทรายทอง',a:'ศรีบุญเรือง',p:'หนองบัวลำภู',lat:16.990,lng:102.500},{t:'กุดแห่',a:'ศรีบุญเรือง',p:'หนองบัวลำภู',lat:17.020,lng:102.510},{t:'เมืองใหม่',a:'ศรีบุญเรือง',p:'หนองบัวลำภู',lat:16.950,lng:102.460},
+  {t:'โนนเมือง',a:'โนนสัง',p:'หนองบัวลำภู',lat:17.090,lng:102.540},{t:'บ้านถิ่น',a:'โนนสัง',p:'หนองบัวลำภู',lat:17.070,lng:102.520},{t:'หนองเรือ',a:'โนนสัง',p:'หนองบัวลำภู',lat:17.110,lng:102.560},{t:'กุดดู่',a:'โนนสัง',p:'หนองบัวลำภู',lat:17.130,lng:102.570},{t:'โคกม่วง',a:'โนนสัง',p:'หนองบัวลำภู',lat:17.060,lng:102.530},
+  {t:'นาเหล่า',a:'นาวัง',p:'หนองบัวลำภู',lat:16.900,lng:102.120},{t:'นาสี',a:'นาวัง',p:'หนองบัวลำภู',lat:16.880,lng:102.100},{t:'บ้านเก่า',a:'นาวัง',p:'หนองบัวลำภู',lat:16.920,lng:102.140},{t:'วังทอง',a:'นาวัง',p:'หนองบัวลำภู',lat:16.910,lng:102.160},
+  {t:'ในเมือง',a:'เมืองเพชรบูรณ์',p:'เพชรบูรณ์',lat:16.418,lng:101.158},{t:'ตะเบาะ',a:'เมืองเพชรบูรณ์',p:'เพชรบูรณ์',lat:16.390,lng:101.140},{t:'บ้านโตก',a:'เมืองเพชรบูรณ์',p:'เพชรบูรณ์',lat:16.450,lng:101.170},{t:'สะเดียง',a:'เมืองเพชรบูรณ์',p:'เพชรบูรณ์',lat:16.410,lng:101.150},{t:'น้ำร้อน',a:'เมืองเพชรบูรณ์',p:'เพชรบูรณ์',lat:16.460,lng:101.190},{t:'ท่าพล',a:'เมืองเพชรบูรณ์',p:'เพชรบูรณ์',lat:16.480,lng:101.200},
+  {t:'หล่มสัก',a:'หล่มสัก',p:'เพชรบูรณ์',lat:16.779,lng:101.241},{t:'บ้านหวาย',a:'หล่มสัก',p:'เพชรบูรณ์',lat:16.800,lng:101.250},{t:'ปากดุก',a:'หล่มสัก',p:'เพชรบูรณ์',lat:16.760,lng:101.230},{t:'น้ำชุน',a:'หล่มสัก',p:'เพชรบูรณ์',lat:16.790,lng:101.260},{t:'บุ่งคล้า',a:'หล่มสัก',p:'เพชรบูรณ์',lat:16.820,lng:101.270},{t:'วังบาล',a:'หล่มสัก',p:'เพชรบูรณ์',lat:16.770,lng:101.220},
+  {t:'หล่มเก่า',a:'หล่มเก่า',p:'เพชรบูรณ์',lat:16.870,lng:101.230},{t:'นาซำ',a:'หล่มเก่า',p:'เพชรบูรณ์',lat:16.890,lng:101.240},{t:'ตาดกลอย',a:'หล่มเก่า',p:'เพชรบูรณ์',lat:16.850,lng:101.210},{t:'ห้วยไร่',a:'หล่มเก่า',p:'เพชรบูรณ์',lat:16.860,lng:101.200},
+  {t:'หมากแข้ง',a:'เมืองอุดรธานี',p:'อุดรธานี',lat:17.414,lng:102.787},{t:'นิคมสงเคราะห์',a:'เมืองอุดรธานี',p:'อุดรธานี',lat:17.430,lng:102.800},{t:'บ้านขาว',a:'เมืองอุดรธานี',p:'อุดรธานี',lat:17.400,lng:102.770},{t:'หนองบัว',a:'เมืองอุดรธานี',p:'อุดรธานี',lat:17.420,lng:102.810},{t:'บ้านเลื่อม',a:'เมืองอุดรธานี',p:'อุดรธานี',lat:17.410,lng:102.760},{t:'หนองขอนกว้าง',a:'เมืองอุดรธานี',p:'อุดรธานี',lat:17.390,lng:102.780},{t:'โนนสูง',a:'เมืองอุดรธานี',p:'อุดรธานี',lat:17.440,lng:102.820},
+  {t:'กุมภวาปี',a:'กุมภวาปี',p:'อุดรธานี',lat:17.098,lng:103.000},{t:'ท่าลี่',a:'กุมภวาปี',p:'อุดรธานี',lat:17.110,lng:103.020},{t:'สีออ',a:'กุมภวาปี',p:'อุดรธานี',lat:17.080,lng:102.980},{t:'ปะโค',a:'กุมภวาปี',p:'อุดรธานี',lat:17.070,lng:102.990},{t:'ผาสุก',a:'กุมภวาปี',p:'อุดรธานี',lat:17.120,lng:103.010},
+  {t:'หนองหาน',a:'หนองหาน',p:'อุดรธานี',lat:17.370,lng:103.070},{t:'หนองเม็ก',a:'หนองหาน',p:'อุดรธานี',lat:17.390,lng:103.090},{t:'พังงู',a:'หนองหาน',p:'อุดรธานี',lat:17.360,lng:103.050},{t:'สะแบง',a:'หนองหาน',p:'อุดรธานี',lat:17.380,lng:103.080},
+  {t:'บ้านผือ',a:'บ้านผือ',p:'อุดรธานี',lat:17.670,lng:102.490},{t:'หายโศก',a:'บ้านผือ',p:'อุดรธานี',lat:17.690,lng:102.510},{t:'เขือน้ำ',a:'บ้านผือ',p:'อุดรธานี',lat:17.650,lng:102.470},{t:'คำบง',a:'บ้านผือ',p:'อุดรธานี',lat:17.680,lng:102.500},
+  {t:'ในเมือง',a:'เมืองหนองคาย',p:'หนองคาย',lat:17.878,lng:102.742},{t:'มีชัย',a:'เมืองหนองคาย',p:'หนองคาย',lat:17.890,lng:102.760},{t:'โพธิ์ชัย',a:'เมืองหนองคาย',p:'หนองคาย',lat:17.870,lng:102.730},{t:'กวนวัน',a:'เมืองหนองคาย',p:'หนองคาย',lat:17.860,lng:102.720},{t:'เวียงคุก',a:'เมืองหนองคาย',p:'หนองคาย',lat:17.900,lng:102.770},{t:'วัดธาตุ',a:'เมืองหนองคาย',p:'หนองคาย',lat:17.880,lng:102.750},{t:'หาดคำ',a:'เมืองหนองคาย',p:'หนองคาย',lat:17.850,lng:102.710},
+  {t:'ท่าบ่อ',a:'ท่าบ่อ',p:'หนองคาย',lat:17.840,lng:102.570},{t:'น้ำโมง',a:'ท่าบ่อ',p:'หนองคาย',lat:17.860,lng:102.590},{t:'กองนาง',a:'ท่าบ่อ',p:'หนองคาย',lat:17.820,lng:102.550},{t:'บ้านเดื่อ',a:'ท่าบ่อ',p:'หนองคาย',lat:17.870,lng:102.600},{t:'โนนตาล',a:'ท่าบ่อ',p:'หนองคาย',lat:17.830,lng:102.560},
+  {t:'ศรีเชียงใหม่',a:'ศรีเชียงใหม่',p:'หนองคาย',lat:17.960,lng:102.590},{t:'พระพุทธบาท',a:'ศรีเชียงใหม่',p:'หนองคาย',lat:17.980,lng:102.610},{t:'บ้านหม้อ',a:'ศรีเชียงใหม่',p:'หนองคาย',lat:17.940,lng:102.570},{t:'หนองปลาปาก',a:'ศรีเชียงใหม่',p:'หนองคาย',lat:17.950,lng:102.580},
+  {t:'สังคม',a:'สังคม',p:'หนองคาย',lat:17.993,lng:102.124},{t:'แก้งไก่',a:'สังคม',p:'หนองคาย',lat:18.010,lng:102.140},{t:'ผาตั้ง',a:'สังคม',p:'หนองคาย',lat:17.970,lng:102.100},{t:'บ้านม่วง',a:'สังคม',p:'หนองคาย',lat:17.980,lng:102.110}
+];
+var TAMBONS={};
+ALL_T.forEach(function(tb){TAMBONS[tb.t]={lat:tb.lat,lng:tb.lng,amphoe:tb.a};});
+var PROVINCES=(function(){var s={};ALL_T.forEach(function(t){s[t.p]=1;});return Object.keys(s).sort();})();
+var AMP_BY_PROV={},TAM_BY_AMP={};
+ALL_T.forEach(function(tb){
+  if(!AMP_BY_PROV[tb.p])AMP_BY_PROV[tb.p]=[];
+  if(AMP_BY_PROV[tb.p].indexOf(tb.a)<0)AMP_BY_PROV[tb.p].push(tb.a);
+  var k=tb.p+'|'+tb.a;if(!TAM_BY_AMP[k])TAM_BY_AMP[k]=[];TAM_BY_AMP[k].push(tb.t);
+});
+
+var ST={waiting:{l:'รอจัดส่ง',c:'#6B9FFF',bg:'#EEF4FF'},loading:{l:'กำลังขึ้นสินค้า',c:'#F59E0B',bg:'#FFFBEB'},departed:{l:'รถออกจากร้านแล้ว',c:'#8B5CF6',bg:'#F5F3FF'},delivered:{l:'ถึงลูกค้าแล้ว',c:'#10B981',bg:'#F0FFF5'},cancelled:{l:'ยกเลิก',c:'#EF4444',bg:'#FFF0F0'}};
+var ST_ORDER=['waiting','loading','departed','delivered'];
+
+// ===== STATE + SYNC =====
+var queues=[], uid=1;
+
+function setSyncStatus(s){
+  SYNC_STATUS=s;var el=document.getElementById('sync-pill'),tx=document.getElementById('sync-text');
+  if(!el)return;el.className='sync-pill '+s;
+  if(tx)tx.textContent=s==='online'?'Synced':s==='syncing'?'Syncing...':'Offline';
+}
+
+function apiCall(payload){
+  return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload),redirect:'follow'})
+    .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+    .then(function(d){if(!d.ok)throw new Error(d.error||'API error');return d;});
+}
+
+// pull จาก server มา cache + render
+function pullQueues(silent){
+  if(!silent)setSyncStatus('syncing');
+  return apiCall({action:'list'}).then(function(d){
+    queues=(d.queues||[]).map(function(q){q.createdAt=q.createdAt?new Date(q.createdAt):new Date();q.hist=(q.hist||[]).map(function(h){return{s:h.s,t:new Date(h.t)};});return q;});
+    uid=d.nextId||1;
+    saveCache();setSyncStatus('online');updateQueueBadge();
+    return queues;
+  }).catch(function(e){setSyncStatus('offline');console.error('pull failed:',e);return[];});
+}
+
+function loadCache(){
+  try{var d=localStorage.getItem('yc_q');if(d){var a=JSON.parse(d);queues=a.map(function(q){q.createdAt=new Date(q.createdAt);q.hist=(q.hist||[]).map(function(h){return{s:h.s,t:new Date(h.t)};});return q;});}uid=parseInt(localStorage.getItem('yc_uid')||'1')||1;}catch(e){}
+}
+function saveCache(){try{localStorage.setItem('yc_q',JSON.stringify(queues));localStorage.setItem('yc_uid',String(uid));}catch(e){}}
+
+// push 1 queue ไป server
+function pushCreate(q){
+  setSyncStatus('syncing');
+  return apiCall({action:'create',queue:serializeQ(q)}).then(function(d){
+    if(d.id&&d.id!==q.id){q.id=d.id;}saveCache();setSyncStatus('online');return d;
+  }).catch(function(e){setSyncStatus('offline');console.error('create failed:',e);showToast('⚠️ บันทึกออนไลน์ล้มเหลว — เก็บ local แล้ว');});
+}
+function pushUpdate(q){
+  setSyncStatus('syncing');
+  return apiCall({action:'update',id:q.id,queue:serializeQ(q)}).then(function(d){
+    saveCache();setSyncStatus('online');return d;
+  }).catch(function(e){setSyncStatus('offline');console.error('update failed:',e);showToast('⚠️ ซิงค์ล้มเหลว — เก็บ local แล้ว');});
+}
+function serializeQ(q){
+  // ส่ง createdAt เป็น ISO string + hist ให้ serialize ได้
+  var copy=Object.assign({},q);
+  if(copy.createdAt instanceof Date)copy.createdAt=copy.createdAt.toISOString();
+  if(copy.hist)copy.hist=copy.hist.map(function(h){return{s:h.s,t:(h.t instanceof Date)?h.t.toISOString():h.t};});
+  return copy;
+}
+
+function manualSync(){pullQueues(false).then(function(){renderQueue();showToast('✅ Sync แล้ว');});}
+
+// auto pull
+setInterval(function(){if(SYNC_STATUS!=='syncing')pullQueues(true).then(function(){if(document.getElementById('page-queue').style.display!=='none')renderQueue();});},SYNC_INTERVAL_MS);
+
+// ===== HELPERS (เหมือนเดิม) =====
+var currentCalcRes=null,urgentMode=false,truckOverride='',qFilter='all';
+var billBase64=null,bill2Images=[],parsedBillData=null,editingQueueId=null;
+var cbPhotos=[],pendingPhotoId=null,pendingPhotoType='',currentPhotos=[];
+var pendingDepId=null,pendingDelId=null,selectedCrew=[];
+var pinEntry='';
+
+function hav(la1,lo1,la2,lo2){var R=6371,dLa=(la2-la1)*Math.PI/180,dLo=(lo2-lo1)*Math.PI/180;var a=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(la1*Math.PI/180)*Math.cos(la2*Math.PI/180)*Math.sin(dLo/2)*Math.sin(dLo/2);return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
+function getKm(t){if(!t||!TAMBONS[t])return null;return Math.round(hav(SHOP_LAT,SHOP_LNG,TAMBONS[t].lat,TAMBONS[t].lng));}
+function fuelCost(km,truck){return Math.round((km/KML[truck])*DIESEL);}
+function rowTotal(it){return(parseFloat(it.qty)||0)*(parseFloat(it.price)||0);}
+function grandTotal(items){return(items||[]).reduce(function(s,it){return s+rowTotal(it);},0);}
+function suggestTruck(kg){return kg>0&&kg<1000?'pickup':'6wheel';}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function closePop(id){var e=document.getElementById(id);if(e)e.style.display='none';}
+function gv(id){var e=document.getElementById(id);return e?e.value:'';}
+function sv(id,v){var e=document.getElementById(id);if(e)e.value=v;}
+function showErr(id,msg){var e=document.getElementById(id);if(e){e.textContent=msg;e.style.display='';}}
+function hideErr(id){var e=document.getElementById(id);if(e)e.style.display='none';}
+function showToast(msg){var t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a1a2e;color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,.3);white-space:nowrap;';document.body.appendChild(t);}t.textContent=msg;t.style.opacity='1';clearTimeout(t._t);t._t=setTimeout(function(){t.style.opacity='0';},3000);}
+function sendLine(msg){if(!LINE_TOKEN||!LINE_GROUP)return;fetch('https://api.line.me/v2/bot/message/push',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+LINE_TOKEN},body:JSON.stringify({to:LINE_GROUP,messages:[{type:'text',text:msg}]})}).catch(function(){});}
+
+function findNearby(tambon){
+  if(!tambon||!TAMBONS[tambon])return[];
+  var la1=TAMBONS[tambon].lat,lo1=TAMBONS[tambon].lng;
+  return queues.filter(function(q){return['waiting','loading'].indexOf(q.status)>=0&&q.tambon&&TAMBONS[q.tambon];})
+    .map(function(q){return{id:q.id,billNo:q.billNo,custName:q.custName,tambon:q.tambon,status:q.status,nearKm:Math.round(hav(la1,lo1,TAMBONS[q.tambon].lat,TAMBONS[q.tambon].lng)*10)/10};})
+    .filter(function(q){return q.nearKm<=5;}).sort(function(a,b){return a.nearKm-b.nearKm;});
+}
+function getSubsidy(sale){if(sale>=60000)return 0.04;if(sale>=30000)return 0.03;if(sale>=10000)return 0.02;return 0;}
+
+function calcFee(km,sale,truck,tambon,urgent){
+  var roundTrip=km*2;
+  var fullFuel=fuelCost(roundTrip,truck);
+  var rate=getSubsidy(sale);
+  var subsidy=Math.round(sale*rate);
+  if(!urgent){
+    if(km<=20)return{cn:1,fuel:fullFuel,sub:fullFuel,fee:0,free:true,waitQ:true,nearby:findNearby(tambon),rate:rate,roundTrip:roundTrip};
+    var billable=Math.max(0,roundTrip-20);
+    var extraFuel=fuelCost(billable,truck);
+    var fee=Math.max(0,extraFuel-subsidy);
+    return{cn:2,fuel:fullFuel,extraFuel:extraFuel,billable:billable,sub:subsidy,fee:fee,free:fee===0,waitQ:false,nearby:findNearby(tambon),rate:rate,roundTrip:roundTrip};
+  }
+  var fee=Math.max(0,fullFuel-subsidy);
+  return{cn:3,fuel:fullFuel,sub:subsidy,fee:fee,free:fee===0,waitQ:false,nearby:findNearby(tambon),rate:rate,roundTrip:roundTrip};
+}
+
+// ===== PIN =====
+function pinPress(v){
+  var err=document.getElementById('pin-err');err.textContent='';
+  if(v==='clear'){pinEntry='';updateDots();return;}
+  if(v==='del'){pinEntry=pinEntry.slice(0,-1);updateDots();return;}
+  if(pinEntry.length>=4)return;
+  pinEntry+=v;updateDots();
+  if(pinEntry.length===4){if(pinEntry===PIN){document.getElementById('pin-screen').style.display='none';pullQueues(false).then(function(){renderQueue();});}else{err.textContent='รหัสไม่ถูกต้อง';setTimeout(function(){pinEntry='';updateDots();},600);}}
+}
+function updateDots(){for(var i=0;i<4;i++){var d=document.getElementById('pd'+i);if(d)d.className='pin-dot'+(i<pinEntry.length?' filled':'');}}
+
+// ===== INIT PROVINCE SELECT =====
+(function(){
+  var sp=document.getElementById('sel-province');
+  PROVINCES.forEach(function(p){var o=document.createElement('option');o.value=p;o.textContent=p;sp.appendChild(o);});
+  loadCache(); // โหลด cache มาก่อน เพื่อให้ UI ไม่ว่างขณะรอ pull
+  updateQueueBadge();
+})();
+
+// ===== DESTINATION SEARCH =====
+function onDestSearch(val){
+  var dd=document.getElementById('dest-dd');
+  if(!val||val.length<1){dd.style.display='none';return;}
+  var results=ALL_T.filter(function(tb){return tb.t.indexOf(val)>=0||tb.a.indexOf(val)>=0||tb.p.indexOf(val)>=0;}).slice(0,12);
+  if(!results.length){dd.style.display='none';return;}
+  dd.innerHTML=results.map(function(tb){
+    var km=Math.round(hav(SHOP_LAT,SHOP_LNG,tb.lat,tb.lng));
+    var nearby=queues.filter(function(q){return['waiting','loading'].indexOf(q.status)>=0&&q.tambon&&TAMBONS[q.tambon]&&hav(tb.lat,tb.lng,TAMBONS[q.tambon].lat,TAMBONS[q.tambon].lng)<=5;}).length;
+    var tag=nearby>0?'<span style="font-size:10px;background:#FEF9C3;color:#854D0E;padding:1px 6px;border-radius:10px;margin-left:4px;">🚚 มีคิว</span>':'';
+    return'<div class="dest-dd-item" onclick="selectDest(\''+esc(tb.p)+'\',\''+esc(tb.a)+'\',\''+esc(tb.t)+'\')">'
+      +'<div><span style="font-size:13px;font-weight:500;">ต.'+esc(tb.t)+'</span> <span style="font-size:12px;color:#888;">อ.'+esc(tb.a)+' · '+esc(tb.p)+'</span>'+tag+'</div>'
+      +'<span style="font-size:11px;color:#6B9FFF;">'+km+' กม.</span></div>';
+  }).join('');
+  dd.style.display='block';
+}
+function selectDest(prov,amphoe,tambon){
+  sv('sel-province',prov);onProvinceChange(true);
+  sv('sel-amphoe',amphoe);onAmphoeChange(true);
+  sv('sel-tambon',tambon);
+  document.getElementById('dest-dd').style.display='none';
+  document.getElementById('dest-search').value='ต.'+tambon+' อ.'+amphoe+' · '+prov;
+  updateHints();
+}
+document.addEventListener('click',function(e){
+  var dd=document.getElementById('dest-dd'),inp=document.getElementById('dest-search');
+  if(dd&&inp&&!dd.contains(e.target)&&e.target!==inp)dd.style.display='none';
+});
+
+function onProvinceChange(silent){
+  var p=gv('sel-province'),sa=document.getElementById('sel-amphoe'),st=document.getElementById('sel-tambon');
+  sa.innerHTML='<option value="">— เลือก —</option>';
+  if(p&&AMP_BY_PROV[p]){AMP_BY_PROV[p].slice().sort().forEach(function(a){var o=document.createElement('option');o.value=a;o.textContent=a;sa.appendChild(o);});}
+  sa.disabled=!p;st.innerHTML='<option value="">— เลือก —</option>';st.disabled=true;
+  if(!silent)updateHints();
+}
+function onAmphoeChange(silent){
+  var p=gv('sel-province'),a=gv('sel-amphoe'),st=document.getElementById('sel-tambon');
+  st.innerHTML='<option value="">— เลือก —</option>';
+  var k=p+'|'+a;
+  if(a&&TAM_BY_AMP[k]){TAM_BY_AMP[k].slice().sort().forEach(function(t){var o=document.createElement('option');o.value=t;o.textContent=t;st.appendChild(o);});}
+  st.disabled=!a;if(!silent)updateHints();
+}
+function onTambonChange(){updateHints();}
+
+// ===== CALC HELPERS =====
+function toggleUrgent(){urgentMode=!urgentMode;var b=document.getElementById('urgent-btn');if(b){b.textContent=urgentMode?'รีบ':'ไม่รีบ';b.className='toggle-btn '+(urgentMode?'urgent':'noturgent');}updateHints();}
+function setTruck(v){truckOverride=v;document.getElementById('trk-auto').className='truck-btn'+(v===''?' active':'');document.getElementById('trk-pickup').className='truck-btn'+(v==='pickup'?' active':'');document.getElementById('trk-6wheel').className='truck-btn'+(v==='6wheel'?' active':'');}
+function onBillFile(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(ev){billBase64=ev.target.result.split(',')[1];document.getElementById('bill-img').src=ev.target.result;document.getElementById('bill-up').style.display='none';document.getElementById('bill-prev').style.display='';};r.readAsDataURL(f);}
+function clearBill(){billBase64=null;document.getElementById('bill-up').style.display='';document.getElementById('bill-prev').style.display='none';document.getElementById('bill-file').value='';}
+
+function updateHints(){
+  var tambon=gv('sel-tambon'),sale=parseFloat(gv('inp-sale'))||0,km=getKm(tambon);
+  var btn=document.getElementById('calc-btn');if(btn)btn.className='btn-primary '+(tambon&&sale>0?'on':'off');
+  var dh=document.getElementById('dist-hint');
+  if(dh){if(km!==null){dh.style.display='';dh.innerHTML='ระยะ <strong>'+km+' กม.</strong> (เที่ยวเดียว) · ไป-กลับ <strong>'+km*2+' กม.</strong>';}else dh.style.display='none';}
+  var sh=document.getElementById('sale-hint');
+  if(sh){if(km!==null&&sale>0){sh.style.display='';var cls='',txt='',r=sale>=60000?4:sale>=30000?3:sale>=10000?2:0;
+    if(!urgentMode&&km<=20){cls='green';txt='ไม่รีบ — ฟรี รอคิว (≤20 กม.)';}
+    else if(!urgentMode&&km>20){var b=km*2-20;var ef=fuelCost(b,truckOverride||'6wheel');txt='ไม่รีบ — คิด '+(km*2)+'-20='+(b)+' กม.'+(r>0?' หัก '+r+'%':'')+' = '+ef.toLocaleString()+' ฿';cls='yellow';}
+    else{cls='red';txt='รีบ — คิดตามจริง'+(r>0?' หัก '+r+'%':'');}
+    sh.className='hint '+cls;sh.textContent=txt;}else sh.style.display='none';}
+  var us=document.getElementById('urgent-sec');if(us)us.style.display=(tambon&&sale>0)?'':'none';
+}
+
+// ===== DO CALC =====
+function doCalc(){
+  var tambon=gv('sel-tambon'),saleStr=gv('inp-sale');
+  if(!tambon||!saleStr){showErr('calc-err','กรุณาเลือกตำบลและกรอกยอดขาย');return;}
+  var sale=parseFloat(saleStr);if(isNaN(sale)||sale<=0){showErr('calc-err','ยอดขายไม่ถูกต้อง');return;}
+  hideErr('calc-err');
+  var btn=document.getElementById('calc-btn');if(btn){btn.textContent='กำลังคำนวณ...';btn.disabled=true;}
+  var truck=truckOverride||'6wheel',truckL=truck==='pickup'?'รถกระบะ 4 ล้อ':'รถบรรทุก 6 ล้อ',km=getKm(tambon)||10;
+  var prov=gv('sel-province'),amphoe=gv('sel-amphoe');
+  function finish(t,tL,wt){
+    var c=calcFee(km,sale,t,tambon,urgentMode);
+    currentCalcRes=Object.assign({},c,{truck:t,truckL:tL,km:km,sale:sale,weightTons:wt,tambon:tambon,amphoe:amphoe,province:prov});
+    if(btn){btn.textContent='คำนวณค่าส่ง';btn.disabled=false;}showResultPop();
+  }
+  if(billBase64&&!truckOverride){
+    fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','anthropic-dangerous-allow-browser':'true'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:150,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:billBase64}},{type:'text',text:'วิเคราะห์บิล ประมาณน้ำหนักรวม ตอบ JSON: {"weight_tons":0,"truck":"pickup หรือ 6wheel"}'}]}]})})
+    .then(function(r){return r.json();}).then(function(d){var txt=(d.content||[]).filter(function(b){return b.type==='text';}).map(function(b){return b.text;}).join('')||'{}';try{var p=JSON.parse(txt.trim());finish(p.truck||'6wheel',p.truck==='pickup'?'รถกระบะ 4 ล้อ':'รถบรรทุก 6 ล้อ',parseFloat(p.weight_tons)||0);}catch(e){finish(truck,truckL,0);}}).catch(function(){finish(truck,truckL,0);});
+  }else finish(truck,truckL,0);
+}
+
+function showResultPop(){
+  var r=currentCalcRes;if(!r)return;
+  var isFree=r.fee===0,title='',sub='';
+  if(r.cn===1){title='ส่งฟรี — รอคิว';sub='ระยะ ≤20 กม. ไม่รีบ';}
+  else if(r.cn===2){title=isFree?'ส่งฟรี':'มีค่าขนส่ง';sub='ไป-กลับ '+r.roundTrip+' กม. หัก 20 กม.ฟรี = คิด '+r.billable+' กม.'+(r.rate>0?' หัก '+(r.rate*100)+'%':'');}
+  else{title=isFree?'ส่งฟรี':'มีค่าขนส่ง';sub='รีบ — คิดตามจริง'+(r.rate>0?' หัก '+(r.rate*100)+'%':'');}
+  var brows='<div class="bdown-row"><span>ยอดขาย</span><span>'+r.sale.toLocaleString()+' ฿</span></div>';
+  if(r.cn===2){brows+='<div class="bdown-row"><span>ระยะไป-กลับ</span><span>'+r.roundTrip+' กม.</span></div><div class="bdown-row"><span>หัก 20 กม.ฟรี → คิด '+r.billable+' กม.</span><span>'+r.extraFuel.toLocaleString()+' ฿</span></div>';}
+  else{brows+='<div class="bdown-row"><span>ค่าส่งตามจริง ('+r.roundTrip+' กม.)</span><span>'+r.fuel.toLocaleString()+' ฿</span></div>';}
+  if(r.sub>0&&r.cn!==1)brows+='<div class="bdown-row"><span>ร้านออกให้ ('+(r.rate*100)+'%)</span><span style="color:#1A7F4B">− '+r.sub.toLocaleString()+' ฿</span></div>';
+  brows+='<div class="bdown-row" style="font-weight:700"><span>ค่าส่งที่คิดลูกค้า</span><span style="color:'+(isFree?'#1A7F4B':'#CC2222')+'">'+(isFree?'ฟรี':r.fee.toLocaleString()+' ฿')+'</span></div>';
+  var nearbyHtml='';
+  if((r.waitQ||r.cn===2)&&r.nearby&&r.nearby.length){
+    nearbyHtml='<div style="border-radius:12px;border:1px solid #FDE047;background:#FFFBEB;padding:12px 14px;margin-bottom:14px;"><p style="font-size:12px;font-weight:600;color:#854D0E;margin-bottom:4px;">🚚 พบคิวเส้นทางเดียวกัน</p>'
+      +r.nearby.map(function(q){return'<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:.5px solid #FDE047;"><div><div style="font-size:12px;font-weight:600;color:#92400E;">บิล '+esc(q.billNo)+' · '+esc(q.custName)+'</div><div style="font-size:11px;color:#A16207;">ต.'+esc(q.tambon)+' · ห่าง '+q.nearKm+' กม.</div></div><span style="font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500;border:1px solid '+ST[q.status].c+';background:'+ST[q.status].bg+';color:'+ST[q.status].c+'">'+ST[q.status].l+'</span></div>';}).join('')+'</div>';
+  }else if(r.waitQ)nearbyHtml='<div style="border-radius:12px;border:1px solid #ddd;background:#F9FAFB;padding:10px 14px;margin-bottom:14px;font-size:12px;color:#888;">ไม่พบคิวที่ไปด้วยกันได้ — รอคิวปกติ</div>';
+  var html='<p style="font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;">ผลการคำนวณ</p>'
+    +'<p style="font-size:13px;color:#888;margin-bottom:14px;">'+esc(r.truckL)+' · '+r.km+' กม. (เที่ยวเดียว)'+(r.weightTons>0?' · '+r.weightTons.toFixed(2)+' ตัน':'')+'</p>'
+    +'<div class="result-box '+(isFree?'free':'paid')+'">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:13px;font-weight:500;color:'+(isFree?'#1A7F4B':'#CC2222')+'">'+title+'</div><div style="font-size:12px;opacity:.8;color:'+(isFree?'#1A7F4B':'#CC2222')+';margin-top:2px;">'+sub+'</div></div><div style="font-size:26px;font-weight:700;color:'+(isFree?'#1A7F4B':'#CC2222')+'">'+(isFree?'ฟรี':r.fee.toLocaleString()+' ฿')+'</div></div>'
+    +'<div style="border-top:1px solid '+(isFree?'#6FD9A0':'#FFB3B3')+';margin-top:10px;padding-top:10px;">'+brows+'</div></div>'+nearbyHtml
+    +'<button class="btn-primary on" onclick="openConfirm()">ลูกค้ายืนยัน — เพิ่มเข้าคิว</button>'
+    +'<button class="btn-secondary" onclick="closePop(\'pop-result\')">ลูกค้าขอคิดดูก่อน</button>';
+  document.getElementById('pop-result-html').innerHTML=html;
+  document.getElementById('pop-result').style.display='flex';
+}
+
+// ===== CONFIRM =====
+function openConfirm(){
+  closePop('pop-result');cbPhotos=[];
+  ['cb-bill','cb-custid','cb-name','cb-phone','cb-addr'].forEach(function(id){sv(id,'');});
+  sv('cb-pay','ชำระแล้ว');sv('cb-date',new Date().toISOString().split('T')[0]);
+  updateCBGrid();hideErr('cb-err');
+  document.getElementById('pop-confirm').style.display='flex';
+}
+function onCBFile(inp){
+  Array.from(inp.files||[]).forEach(function(f){
+    if(cbPhotos.length>=5)return;
+    var r=new FileReader();r.onload=function(ev){cbPhotos.push({b64:ev.target.result.split(',')[1],prev:ev.target.result});updateCBGrid();};r.readAsDataURL(f);
+  });inp.value='';
+}
+function updateCBGrid(){
+  var grid=document.getElementById('cb-grid');if(!grid)return;
+  var html=cbPhotos.map(function(img,i){return'<div style="position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;border:1px solid #6B9FFF;"><img src="'+img.prev+'" style="width:100%;height:100%;object-fit:cover;"/><button onclick="cbPhotos.splice('+i+',1);updateCBGrid();" style="position:absolute;top:2px;right:2px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:11px;cursor:pointer;">×</button>'+(i===0?'<div style="position:absolute;bottom:2px;left:2px;background:#2255CC;color:#fff;font-size:9px;padding:1px 5px;border-radius:4px;">AI</div>':'')+'</div>';}).join('');
+  if(cbPhotos.length<5)html+='<div onclick="document.getElementById(\'cb-file\').click()" style="aspect-ratio:1;border-radius:8px;border:1.5px dashed #6B9FFF;background:#EEF4FF;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:22px;color:#6B9FFF;">+</div>';
+  grid.innerHTML=html;
+  var up=document.getElementById('cb-up');if(up)up.style.display=cbPhotos.length>0?'none':'';
+  var ab=document.getElementById('cb-analyze-btn');if(ab)ab.style.display=cbPhotos.length>0?'':'none';
+}
+function analyzeCB(){
+  if(!cbPhotos.length)return;
+  var btn=document.getElementById('cb-analyze-btn');if(btn){btn.textContent='AI กำลังวิเคราะห์...';btn.disabled=true;}
+  fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','anthropic-dangerous-allow-browser':'true'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:400,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:cbPhotos[0].b64}},{type:'text',text:'วิเคราะห์บิลนี้ ตอบ JSON เท่านั้น: {"billNo":"","custId":"","custName":"","phone":"","address":"","payStatus":"ชำระแล้ว หรือ เก็บปลายทาง หรือ ยังไม่ชำระ"} ถ้าหาไม่พบใส่ค่าว่าง'}]}]})})
+  .then(function(res){return res.json();}).then(function(d){
+    var txt=(d.content||[]).filter(function(b){return b.type==='text';}).map(function(b){return b.text;}).join('')||'{}';
+    try{var p=JSON.parse(txt.trim());if(p.billNo)sv('cb-bill',p.billNo);if(p.custId)sv('cb-custid',p.custId);if(p.custName)sv('cb-name',p.custName);if(p.phone)sv('cb-phone',p.phone);if(p.address)sv('cb-addr',p.address);if(p.payStatus)sv('cb-pay',p.payStatus);showToast('✅ AI ดึงข้อมูลจากบิลแล้ว');}catch(e){showToast('⚠️ ดึงข้อมูลไม่สำเร็จ กรอกเองได้เลย');}
+    if(btn){btn.textContent='🔍 AI ดึงข้อมูลจากบิล';btn.disabled=false;}
+  }).catch(function(){if(btn){btn.textContent='🔍 AI ดึงข้อมูลจากบิล';btn.disabled=false;}});
+}
+function confirmCB(){
+  var bill=gv('cb-bill').trim(),name=gv('cb-name').trim();
+  if(!bill||!name){showErr('cb-err','กรุณากรอกเลขบิลและชื่อลูกค้า');return;}
+  hideErr('cb-err');var r=currentCalcRes||{};
+  var q={id:uid++,billNo:bill,custId:gv('cb-custid').trim(),custName:name,custAddr:gv('cb-addr').trim(),phone:gv('cb-phone').trim(),tambon:r.tambon||'',amphoe:r.amphoe||'',province:r.province||'',km:r.km||0,sale:r.sale||0,fee:r.fee||0,free:r.free||false,truckL:r.truckL||'',weightTons:r.weightTons||0,payStatus:gv('cb-pay')||'ชำระแล้ว',deliveryDate:gv('cb-date')||new Date().toISOString().split('T')[0],billPhotos:cbPhotos.map(function(p){return p.prev;}),items:[],status:'waiting',departedPhotos:[],deliveredPhotos:[],truckPlate:'',truckType:'',mileBefore:'',mileAfter:'',crew:[],createdAt:new Date(),hist:[{s:'waiting',t:new Date()}]};
+  queues.unshift(q);saveCache();pushCreate(q);
+  sendLine('📋 มีบิลเข้าคิวใหม่!\n\nบิล: '+q.billNo+'\nลูกค้า: '+q.custName+'\nปลายทาง: '+(q.custAddr||q.tambon||'-')+'\nยอด: '+q.sale.toLocaleString()+' ฿\nค่าส่ง: '+(q.fee>0?q.fee.toLocaleString()+' ฿':'ฟรี')+'\nวันจัดส่ง: '+q.deliveryDate+'\n'+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}));
+  closePop('pop-confirm');cbPhotos=[];updateQueueBadge();switchTab('queue');
+}
+
+// ===== BILL TAB =====
+var billImages=[];
+function onBill2File(inp){
+  Array.from(inp.files||[]).forEach(function(f){
+    if(billImages.length>=10)return;
+    var r=new FileReader();r.onload=function(ev){billImages.push({b64:ev.target.result.split(',')[1],prev:ev.target.result});bill2Images=billImages;updateBill2Grid();document.getElementById('analyze-btn').style.display='';document.getElementById('bill-result').style.display='none';};r.readAsDataURL(f);
+  });inp.value='';
+}
+function updateBill2Grid(){
+  var grid=document.getElementById('bill2-grid');if(!grid)return;
+  var html=billImages.map(function(img,i){return'<div style="position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;border:1px solid #6B9FFF;"><img src="'+img.prev+'" style="width:100%;height:100%;object-fit:cover;"/><button onclick="billImages.splice('+i+',1);updateBill2Grid();" style="position:absolute;top:2px;right:2px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:11px;cursor:pointer;">×</button>'+(i===0?'<div style="position:absolute;bottom:2px;left:2px;background:#2255CC;color:#fff;font-size:9px;padding:1px 5px;border-radius:4px;">AI</div>':'')+'</div>';}).join('');
+  if(billImages.length<10)html+='<div onclick="document.getElementById(\'bill2-file\').click()" style="aspect-ratio:1;border-radius:8px;border:1.5px dashed #6B9FFF;background:#EEF4FF;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:22px;color:#6B9FFF;">+</div>';
+  grid.innerHTML=html;
+  var up=document.getElementById('bill2-up');if(up)up.style.display=billImages.length>0?'none':'';
+}
+function clearBill2(){billImages=[];bill2Images=[];parsedBillData=null;editingQueueId=null;document.getElementById('bill2-up').style.display='';document.getElementById('bill2-grid').innerHTML='';document.getElementById('analyze-btn').style.display='none';document.getElementById('bill-result').style.display='none';document.getElementById('bill2-file').value='';}
+
+function parseBill(){
+  if(!billImages.length){showErr('bill2-err','กรุณาถ่ายหรืออัปโหลดบิลก่อน');return;}
+  hideErr('bill2-err');var btn=document.getElementById('analyze-btn');if(btn){btn.textContent='AI กำลังวิเคราะห์...';btn.disabled=true;}
+  fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','anthropic-dangerous-allow-browser':'true'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:billImages[0].b64}},{type:'text',text:'วิเคราะห์บิลนี้ให้ครบ พร้อมประมาณน้ำหนักสินค้าแต่ละรายการ ตอบ JSON เท่านั้น: {"billNo":"","custId":"","custName":"","phone":"","address":"","seller":"","payStatus":"เก็บปลายทาง หรือ ชำระแล้ว หรือ ชำระแล้วบางส่วน หรือ ค้างจ่าย","items":[{"name":"","qty":1,"unit":"","price":0,"weightKg":0}],"totalWeight_kg":0} ถ้าหาไม่พบใส่ค่าว่าง'}]}]})})
+  .then(function(res){if(!res.ok)throw new Error('HTTP '+res.status);return res.json();})
+  .then(function(d){
+    var txt=(d.content||[]).filter(function(b){return b.type==='text';}).map(function(b){return b.text;}).join('')||'{}';
+    try{
+      var raw=JSON.parse(txt.trim());
+      raw.totalWeight_kg=parseFloat(raw.totalWeight_kg)||0;
+      if(!Array.isArray(raw.items))raw.items=[];
+      raw.items=raw.items.map(function(it){return{name:String(it.name||''),qty:parseFloat(it.qty)||0,unit:String(it.unit||''),price:parseFloat(it.price)||0,weightKg:parseFloat(it.weightKg)||0};});
+      var sumKg=raw.items.reduce(function(s,it){return s+it.weightKg;},0);if(sumKg>0)raw.totalWeight_kg=sumKg;
+      raw.manualTotal=grandTotal(raw.items);raw.suggestedTruck=suggestTruck(raw.totalWeight_kg);
+      raw.delivAmphoe='';raw.delivTambon='';raw.delivProv='';raw.deliveryDate=new Date().toISOString().split('T')[0];
+      parsedBillData=raw;renderBillForm();
+    }catch(e){showErr('bill2-err','แปลงข้อมูลไม่สำเร็จ');}
+    if(btn){btn.textContent='วิเคราะห์บิลด้วย AI (ใช้รูปแรก)';btn.disabled=false;}
+  }).catch(function(e){showErr('bill2-err','เชื่อมต่อ API ไม่สำเร็จ: '+e.message);if(btn){btn.textContent='วิเคราะห์บิลด้วย AI (ใช้รูปแรก)';btn.disabled=false;}});
+}
+
+function renderBillForm(){
+  var p=parsedBillData;if(!p)return;
+  var totalAmt=p.manualTotal!==undefined?p.manualTotal:grandTotal(p.items);
+  var totalKg=p.totalWeight_kg||0,truck=p.suggestedTruck||suggestTruck(totalKg);
+  var sellerOpts=SELLERS.map(function(s){return'<option value="'+esc(s)+'"'+(p.seller===s?' selected':'')+'>'+esc(s)+'</option>';}).join('');
+  var provOpts=PROVINCES.map(function(pv){return'<option value="'+esc(pv)+'"'+(p.delivProv===pv?' selected':'')+'>'+esc(pv)+'</option>';}).join('');
+  var ampOpts=(p.delivProv&&AMP_BY_PROV[p.delivProv]?AMP_BY_PROV[p.delivProv].slice().sort():[]).map(function(a){return'<option value="'+esc(a)+'"'+(p.delivAmphoe===a?' selected':'')+'>'+esc(a)+'</option>';}).join('');
+  var tambonOpts='<option value="">— เลือก —</option>'+((p.delivProv&&p.delivAmphoe&&TAM_BY_AMP[p.delivProv+'|'+p.delivAmphoe])?TAM_BY_AMP[p.delivProv+'|'+p.delivAmphoe].map(function(t){return'<option value="'+esc(t)+'"'+(p.delivTambon===t?' selected':'')+'>'+esc(t)+'</option>';}).join(''):'');
+  var itemRows=p.items.map(function(it,i){return'<tr style="border-bottom:.5px solid #f0f0f0;"><td style="padding:4px 2px;font-size:10px;color:#aaa;text-align:center;width:16px;">'+(i+1)+'</td><td style="padding:4px 3px;"><input type="text" value="'+esc(it.name)+'" oninput="updItem('+i+',\'name\',this.value)" style="width:100%;font-size:11px;padding:3px 5px;border:1px solid #ddd;border-radius:5px;"/></td><td style="padding:4px 2px;width:38px;"><input type="number" value="'+it.qty+'" oninput="updItem('+i+',\'qty\',this.value)" style="width:100%;font-size:11px;padding:3px;border:1px solid #ddd;border-radius:5px;text-align:center;"/></td><td style="padding:4px 2px;width:34px;"><input type="text" value="'+esc(it.unit)+'" oninput="updItem('+i+',\'unit\',this.value)" style="width:100%;font-size:11px;padding:3px;border:1px solid #ddd;border-radius:5px;"/></td><td style="padding:4px 2px;width:58px;"><input type="number" value="'+it.price+'" oninput="updItem('+i+',\'price\',this.value)" style="width:100%;font-size:11px;padding:3px;border:1px solid #ddd;border-radius:5px;text-align:right;"/></td><td style="padding:4px 2px;width:52px;text-align:right;font-size:11px;font-weight:600;" id="rt-'+i+'">'+rowTotal(it).toLocaleString()+'</td><td style="padding:4px 0;width:16px;"><button onclick="removeItem('+i+')" style="background:none;border:none;color:#EF4444;font-size:14px;cursor:pointer;padding:0;">×</button></td></tr>';}).join('');
+  var html='<div class="bill-card">'+(editingQueueId?'<div style="background:#FEF9C3;border:1px solid #FDE047;border-radius:8px;padding:7px 12px;margin-bottom:10px;font-size:12px;color:#854D0E;font-weight:500;">✏️ กำลังแก้ไขบิลในคิว</div>':'')
+    +'<p style="font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;">ข้อมูลบิล — แก้ไขได้</p>'
+    +'<div class="grid2" style="gap:8px;margin-bottom:8px;"><div><label style="font-size:11px;color:#888;display:block;margin-bottom:3px;">เลขที่บิล</label><input type="text" value="'+esc(p.billNo||'')+'" oninput="updBill(\'billNo\',this.value)" style="width:100%;font-size:13px;padding:7px 10px;border:1px solid #ddd;border-radius:8px;"/></div><div><label style="font-size:11px;color:#888;display:block;margin-bottom:3px;">รหัสลูกค้า</label><input type="text" value="'+esc(p.custId||'')+'" oninput="updBill(\'custId\',this.value)" style="width:100%;font-size:13px;padding:7px 10px;border:1px solid #ddd;border-radius:8px;"/></div></div>'
+    +'<div style="margin-bottom:8px;"><label style="font-size:11px;color:#888;display:block;margin-bottom:3px;">ชื่อลูกค้า</label><input type="text" value="'+esc(p.custName||'')+'" oninput="updBill(\'custName\',this.value)" style="width:100%;font-size:13px;padding:7px 10px;border:1px solid #ddd;border-radius:8px;"/></div>'
+    +'<div style="margin-bottom:8px;"><label style="font-size:11px;color:#888;display:block;margin-bottom:3px;">เบอร์โทร</label><input type="tel" value="'+esc(p.phone||'')+'" oninput="updBill(\'phone\',this.value)" style="width:100%;font-size:13px;padding:7px 10px;border:1px solid #ddd;border-radius:8px;"/></div>'
+    +'<div style="margin-bottom:8px;"><label style="font-size:11px;color:#888;display:block;margin-bottom:3px;">ที่อยู่จัดส่ง</label><input type="text" value="'+esc(p.address||'')+'" oninput="updBill(\'address\',this.value)" style="width:100%;font-size:13px;padding:7px 10px;border:1px solid #ddd;border-radius:8px;" placeholder="บ้านเลขที่ หมู่ ถนน"/></div>'
+    +'<div class="grid2" style="gap:8px;margin-bottom:8px;"><div><label style="font-size:11px;color:#888;display:block;margin-bottom:3px;">จังหวัด</label><select onchange="updBill(\'delivProv\',this.value);updBillAmp(this.value)" style="width:100%;font-size:13px;padding:7px 8px;border:1px solid #ddd;border-radius:8px;-webkit-appearance:none;"><option value="">— เลือก —</option>'+provOpts+'</select></div><div><label style="font-size:11px;color:#888;display:block;margin-bottom:3px;">อำเภอ</label><select id="ba-sel" onchange="updBill(\'delivAmphoe\',this.value);updBillTam(this.value)" style="width:100%;font-size:13px;padding:7px 8px;border:1px solid #ddd;border-radius:8px;-webkit-appearance:none;"><option value="">— เลือก —</option>'+ampOpts+'</select></div></div>'
+    +'<div style="margin-bottom:8px;"><label style="font-size:11px;color:#888;display:block;margin-bottom:3px;">ตำบล</label><select id="bt-sel" onchange="updBill(\'delivTambon\',this.value)" style="width:100%;font-size:13px;padding:7px 8px;border:1px solid #ddd;border-radius:8px;-webkit-appearance:none;">'+tambonOpts+'</select></div>'
+    +'<div class="grid2" style="gap:8px;margin-bottom:8px;"><div><label style="font-size:11px;color:#888;display:block;margin-bottom:3px;">ผู้ขาย</label><select onchange="updBill(\'seller\',this.value)" style="width:100%;font-size:13px;padding:7px 8px;border:1px solid #ddd;border-radius:8px;-webkit-appearance:none;"><option value="">— เลือก —</option>'+sellerOpts+'</select></div>'
+    +'<div><label style="font-size:11px;color:#888;display:block;margin-bottom:3px;">สถานะชำระ</label><select onchange="updPayStatus(this.value)" style="width:100%;font-size:13px;padding:7px 8px;border:1px solid #ddd;border-radius:8px;-webkit-appearance:none;"><option value="เก็บปลายทาง"'+(p.payStatus==='เก็บปลายทาง'?' selected':'')+'>เก็บปลายทาง</option><option value="ชำระแล้ว"'+(p.payStatus==='ชำระแล้ว'?' selected':'')+'>ชำระแล้ว</option><option value="ชำระแล้วบางส่วน"'+(p.payStatus==='ชำระแล้วบางส่วน'?' selected':'')+'>ชำระแล้วบางส่วน</option><option value="ค้างจ่าย"'+(p.payStatus==='ค้างจ่าย'?' selected':'')+'>ค้างจ่าย</option></select></div></div>'
+    +'<div id="partial-box" style="display:'+(p.payStatus==='ชำระแล้วบางส่วน'?'grid':'none')+';grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;"><div><label style="font-size:11px;color:#888;display:block;margin-bottom:3px;">ชำระแล้ว (฿)</label><input type="number" value="'+(p.partialPaid||0)+'" oninput="updBill(\'partialPaid\',parseFloat(this.value)||0)" style="width:100%;font-size:13px;padding:7px 8px;border:1px solid #6FD9A0;border-radius:8px;background:#F0FFF5;"/></div><div><label style="font-size:11px;color:#888;display:block;margin-bottom:3px;">เก็บปลายทาง (฿)</label><input type="number" value="'+(p.partialCOD||0)+'" oninput="updBill(\'partialCOD\',parseFloat(this.value)||0)" style="width:100%;font-size:13px;padding:7px 8px;border:1px solid #FDE047;border-radius:8px;background:#FFFBEB;"/></div></div>'
+    +'<div style="margin-bottom:8px;"><label style="font-size:11px;color:#888;display:block;margin-bottom:3px;">📅 วันที่จัดส่ง</label><input type="date" value="'+(p.deliveryDate||'')+'" oninput="updBill(\'deliveryDate\',this.value)" style="width:100%;font-size:13px;padding:7px 10px;border:1px solid #6B9FFF;border-radius:8px;background:#EEF4FF;"/></div></div>'
+    +'<div class="bill-card" style="overflow-x:auto;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><p style="font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.05em;margin:0;">รายการสินค้า</p><button onclick="addItem()" style="font-size:12px;color:#2255CC;background:none;border:1px solid #6B9FFF;border-radius:8px;padding:3px 10px;cursor:pointer;">+ เพิ่ม</button></div>'
+    +'<table style="width:100%;border-collapse:collapse;min-width:300px;"><thead><tr style="font-size:10px;color:#aaa;border-bottom:1px solid #eee;"><th style="width:16px;">#</th><th style="text-align:left;padding:3px 3px 6px;font-weight:500;">ชื่อสินค้า</th><th style="width:38px;text-align:center;font-weight:500;">จำนวน</th><th style="width:34px;text-align:center;font-weight:500;">หน่วย</th><th style="width:58px;text-align:right;font-weight:500;">ราคา/หน่วย</th><th style="width:52px;text-align:right;font-weight:500;">ราคารวม</th><th style="width:16px;"></th></tr></thead><tbody>'+itemRows+'</tbody></table>'
+    +'<div style="border-top:2px solid #2255CC;margin-top:8px;padding-top:10px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span style="font-size:14px;font-weight:700;color:#2255CC;">ยอดรวมทั้งหมด</span><span id="grand-total" style="font-size:14px;font-weight:700;color:#2255CC;">'+totalAmt.toLocaleString()+' ฿</span></div>'
+    +'<div style="display:flex;align-items:center;gap:8px;background:#EEF4FF;border:1.5px solid #6B9FFF;border-radius:10px;padding:8px 12px;"><span style="font-size:12px;color:#3366CC;flex-shrink:0;">แก้ยอดรวม</span><input type="number" id="manual-total" value="'+totalAmt+'" oninput="overrideTotal(this.value)" style="flex:1;font-size:15px;font-weight:700;padding:6px 10px;border:1px solid #6B9FFF;border-radius:8px;text-align:right;color:#2255CC;background:#fff;"/><span style="font-size:12px;color:#3366CC;">฿</span></div></div>'
+    +'<div style="margin-top:10px;padding:10px 12px;background:#F5F7FA;border-radius:10px;border:1px solid #e5e7eb;"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:12px;color:#666;">น้ำหนักรวมโดยประมาณ</span><span id="wt-display" style="font-size:12px;font-weight:600;">'+(totalKg>0?totalKg.toLocaleString()+' กก. ('+(totalKg/1000).toFixed(2)+' ตัน)':'ไม่ระบุ')+'</span></div><div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span style="font-size:12px;color:#666;">รถที่แนะนำ</span><span id="truck-suggest" style="font-size:12px;font-weight:600;color:'+(truck==='pickup'?'#15803D':'#2255CC')+'">'+(truck==='pickup'?'🚗 รถกระบะ 4 ล้อ':'🚛 รถบรรทุก 6 ล้อ')+'</span></div><div style="display:flex;align-items:center;gap:6px;"><span style="font-size:11px;color:#999;">แก้น้ำหนัก:</span><input type="number" value="'+totalKg+'" oninput="overrideWeight(this.value)" style="width:80px;font-size:12px;padding:4px 8px;border:1px solid #ddd;border-radius:6px;"/><span style="font-size:11px;color:#999;">กก.</span></div></div></div>'
+    +'<button class="btn-primary on" onclick="confirmBillQ()">'+(editingQueueId?'บันทึกการแก้ไข':'ยืนยัน — ส่งเข้าคิวจัดส่ง')+'</button>'
+    +(editingQueueId?'<button class="btn-secondary" onclick="cancelEdit()">ยกเลิกการแก้ไข</button>':'');
+  var el=document.getElementById('bill-result');if(el){el.innerHTML=html;el.style.display='';}
+}
+function updBill(f,v){if(parsedBillData)parsedBillData[f]=v;}
+function updPayStatus(v){if(!parsedBillData)return;parsedBillData.payStatus=v;var b=document.getElementById('partial-box');if(b)b.style.display=v==='ชำระแล้วบางส่วน'?'grid':'none';}
+function updBillAmp(prov){if(!parsedBillData)return;parsedBillData.delivProv=prov;parsedBillData.delivAmphoe='';parsedBillData.delivTambon='';var sa=document.getElementById('ba-sel');if(!sa)return;sa.innerHTML='<option value="">— เลือก —</option>';(AMP_BY_PROV[prov]||[]).slice().sort().forEach(function(a){var o=document.createElement('option');o.value=a;o.textContent=a;sa.appendChild(o);});var st=document.getElementById('bt-sel');if(st){st.innerHTML='<option value="">— เลือก —</option>';}}
+function updBillTam(amp){if(!parsedBillData)return;parsedBillData.delivAmphoe=amp;parsedBillData.delivTambon='';var st=document.getElementById('bt-sel');if(!st)return;st.innerHTML='<option value="">— เลือก —</option>';var k=parsedBillData.delivProv+'|'+amp;(TAM_BY_AMP[k]||[]).forEach(function(t){var o=document.createElement('option');o.value=t;o.textContent=t;st.appendChild(o);});}
+function updItem(i,field,val){if(!parsedBillData||!parsedBillData.items||!parsedBillData.items[i])return;var nf=['qty','price','weightKg'];parsedBillData.items[i][field]=nf.indexOf(field)>=0?parseFloat(val)||0:val;var rt=rowTotal(parsedBillData.items[i]);var rEl=document.getElementById('rt-'+i);if(rEl)rEl.textContent=rt.toLocaleString();var total=grandTotal(parsedBillData.items);parsedBillData.manualTotal=total;var gEl=document.getElementById('grand-total');if(gEl)gEl.textContent=total.toLocaleString()+' ฿';var mEl=document.getElementById('manual-total');if(mEl)mEl.value=total;if(field==='weightKg'){var s=parsedBillData.items.reduce(function(s,it){return s+it.weightKg;},0);overrideWeight(s);}}
+function overrideTotal(val){var n=parseFloat(val)||0;if(parsedBillData)parsedBillData.manualTotal=n;var gEl=document.getElementById('grand-total');if(gEl)gEl.textContent=n.toLocaleString()+' ฿';}
+function overrideWeight(val){var kg=parseFloat(val)||0;if(parsedBillData)parsedBillData.totalWeight_kg=kg;var t=suggestTruck(kg);if(parsedBillData)parsedBillData.suggestedTruck=t;var wEl=document.getElementById('wt-display');if(wEl)wEl.textContent=kg>0?kg.toLocaleString()+' กก. ('+(kg/1000).toFixed(2)+' ตัน)':'ไม่ระบุ';var tEl=document.getElementById('truck-suggest');if(tEl){tEl.textContent=t==='pickup'?'🚗 รถกระบะ 4 ล้อ':'🚛 รถบรรทุก 6 ล้อ';tEl.style.color=t==='pickup'?'#15803D':'#2255CC';}}
+function addItem(){if(!parsedBillData)return;parsedBillData.items.push({name:'',qty:1,unit:'',price:0,weightKg:0});renderBillForm();}
+function removeItem(i){if(!parsedBillData)return;parsedBillData.items.splice(i,1);renderBillForm();}
+function cancelEdit(){editingQueueId=null;clearBill2();switchTab('queue');}
+function confirmBillQ(){
+  if(!parsedBillData)return;var p=parsedBillData;
+  var total=p.manualTotal!==undefined?p.manualTotal:grandTotal(p.items);
+  var km=p.delivTambon?getKm(p.delivTambon)||0:0;
+  var today=new Date().toISOString().split('T')[0];
+  if(editingQueueId){
+    var found=null;queues.forEach(function(q){if(q.id===editingQueueId){q.billNo=p.billNo||'-';q.custId=p.custId||'';q.custName=p.custName||'-';q.custAddr=p.address||'';q.phone=p.phone||'';q.tambon=p.delivTambon||'';q.amphoe=p.delivAmphoe||'';q.province=p.delivProv||'';q.km=km;q.sale=total;q.truckL=p.suggestedTruck==='pickup'?'รถกระบะ 4 ล้อ':'รถบรรทุก 6 ล้อ';q.weightTons=(p.totalWeight_kg||0)/1000;q.payStatus=p.payStatus||'ยังไม่ชำระ';q.items=p.items||[];q.seller=p.seller||'';q.deliveryDate=p.deliveryDate||today;found=q;}});
+    saveCache();if(found)pushUpdate(found);editingQueueId=null;
+  }
+  else{var q={id:uid++,billNo:p.billNo||'-',custId:p.custId||'',custName:p.custName||'-',custAddr:p.address||'',phone:p.phone||'',tambon:p.delivTambon||'',amphoe:p.delivAmphoe||'',province:p.delivProv||'',km:km,sale:total,fee:0,free:false,truckL:p.suggestedTruck==='pickup'?'รถกระบะ 4 ล้อ':'รถบรรทุก 6 ล้อ',weightTons:(p.totalWeight_kg||0)/1000,payStatus:p.payStatus||'ยังไม่ชำระ',items:p.items||[],seller:p.seller||'',deliveryDate:p.deliveryDate||today,billPhotos:(billImages||[]).map(function(x){return x.prev;}),status:'waiting',departedPhotos:[],deliveredPhotos:[],truckPlate:'',truckType:'',mileBefore:'',mileAfter:'',crew:[],createdAt:new Date(),hist:[{s:'waiting',t:new Date()}]};queues.unshift(q);saveCache();pushCreate(q);sendLine('📋 บิลเข้าคิวใหม่!\n\nบิล: '+q.billNo+'\nลูกค้า: '+q.custName+'\nปลายทาง: '+(q.custAddr||q.tambon||'-')+'\nยอด: '+q.sale.toLocaleString()+' ฿\nวันจัดส่ง: '+(q.deliveryDate||'-')+'\n'+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}));}
+  clearBill2();updateQueueBadge();switchTab('queue');
+}
+
+// ===== DEPARTED =====
+function openDep(id){
+  pendingDepId=id;selectedCrew=[];
+  var g=document.getElementById('crew-grid');if(g){g.innerHTML=STAFF.map(function(s){return'<div class="crew-chip" onclick="toggleCrew(\''+esc(s)+'\')" id="crew-'+esc(s)+'">'+esc(s)+'</div>';}).join('');}
+  updateCrewCount();sv('dep-truck','');sv('dep-mile','');hideErr('dep-err');
+  document.getElementById('pop-departed').style.display='flex';
+}
+function toggleCrew(name){var i=selectedCrew.indexOf(name);if(i>=0){selectedCrew.splice(i,1);}else{if(selectedCrew.length>=4){showToast('เลือกได้สูงสุด 4 คน');return;}selectedCrew.push(name);}var c=document.getElementById('crew-'+name);if(c)c.className='crew-chip'+(selectedCrew.indexOf(name)>=0?' sel':'');updateCrewCount();}
+function updateCrewCount(){var c=document.getElementById('crew-count');if(c)c.textContent='เลือกแล้ว '+selectedCrew.length+'/4 คน';}
+function confirmDep(){
+  var plate=gv('dep-truck'),mile=gv('dep-mile');
+  if(!plate){showErr('dep-err','กรุณาเลือกทะเบียนรถ');return;}
+  if(!mile){showErr('dep-err','กรุณากรอกเลขไมล์');return;}
+  if(!selectedCrew.length){showErr('dep-err','กรุณาเลือกพนักงานอย่างน้อย 1 คน');return;}
+  hideErr('dep-err');
+  var pts=plate.split('|');
+  var q=null;queues.forEach(function(x){if(x.id===pendingDepId)q=x;});
+  if(q){q.truckPlate=pts[0]||'';q.truckType=pts[1]||'';q.mileBefore=mile;q.crew=selectedCrew.slice();}
+  closePop('pop-departed');
+  pendingPhotoId=pendingDepId;pendingPhotoType='departed';currentPhotos=[];updatePhotoOv();
+  document.getElementById('photo-ov').style.display='flex';
+}
+
+// ===== DELIVERED =====
+function openDel(id){pendingDelId=id;sv('del-mile','');hideErr('del-err');document.getElementById('pop-delivered').style.display='flex';}
+function openDelPhoto(){
+  var mile=gv('del-mile');if(!mile){showErr('del-err','กรุณากรอกเลขไมล์หลังส่ง');return;}
+  var q=null;queues.forEach(function(x){if(x.id===pendingDelId)q=x;});if(q)q.mileAfter=mile;
+  closePop('pop-delivered');
+  pendingPhotoId=pendingDelId;pendingPhotoType='delivered';currentPhotos=[];updatePhotoOv();
+  document.getElementById('photo-ov').style.display='flex';
+}
+
+// ===== MULTI PHOTO =====
+function updatePhotoOv(){
+  var t=pendingPhotoType==='departed'?'📷 ถ่ายรูปตอนออกจากร้าน':'📷 ถ่ายรูปตอนถึงลูกค้า';
+  var el=document.getElementById('photo-ov-title');if(el)el.textContent=t+' ('+currentPhotos.length+'/10)';
+  var grid=document.getElementById('photo-ov-grid');if(!grid)return;
+  var html=currentPhotos.map(function(src,i){return'<div class="photo-thumb"><img src="'+src+'"/><button class="rm" onclick="currentPhotos.splice('+i+',1);updatePhotoOv();">×</button></div>';}).join('');
+  if(currentPhotos.length<10)html+='<div class="photo-add-btn" onclick="document.getElementById(\'photo-file\').click()">+</div>';
+  grid.innerHTML=html;
+  var cb=document.getElementById('photo-confirm-btn');if(cb)cb.style.display=currentPhotos.length>0?'':'none';
+}
+function cancelPhotos(){pendingPhotoId=null;pendingPhotoType='';currentPhotos=[];document.getElementById('photo-ov').style.display='none';document.getElementById('photo-file').value='';}
+function handleMultiPhoto(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(ev){if(currentPhotos.length<10)currentPhotos.push(ev.target.result);inp.value='';updatePhotoOv();};r.readAsDataURL(f);}
+function confirmPhotos(){
+  var q=null;queues.forEach(function(x){if(x.id===pendingPhotoId)q=x;});if(!q)return;
+  var type=pendingPhotoType,photos=currentPhotos.slice();
+  var now=new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+  if(type==='departed'){
+    q.status='departed';q.departedPhotos=photos;q.hist.push({s:'departed',t:new Date()});
+    sendLine('🚚 รถออกจากร้านแล้ว!\n\nบิล: '+q.billNo+'\nลูกค้า: '+q.custName+'\nปลายทาง: '+(q.custAddr||q.tambon||'-')+'\nรถ: '+q.truckPlate+' ('+q.truckType+')\nไมล์ก่อน: '+q.mileBefore+'\nพนักงาน: '+(q.crew||[]).join(', ')+'\nเวลา: '+now+'\n📷 '+photos.length+' รูป');
+    showToast('✅ อัปเดตสถานะ + แจ้ง LINE แล้ว');
+  }else{
+    q.status='delivered';q.deliveredPhotos=photos;q.hist.push({s:'delivered',t:new Date()});
+    var km=q.mileBefore&&q.mileAfter?Math.abs(parseFloat(q.mileAfter)-parseFloat(q.mileBefore))+' กม.':'-';
+    sendLine('✅ จัดส่งถึงลูกค้าแล้ว!\n\nบิล: '+q.billNo+'\nลูกค้า: '+q.custName+'\nรถ: '+q.truckPlate+'\nไมล์ก่อน: '+q.mileBefore+' | หลัง: '+q.mileAfter+'\nระยะจริง: '+km+'\nเวลา: '+now+'\n📷 '+photos.length+' รูป\n\nขอบคุณที่ใช้บริการยิ่งเจริญ 🙏');
+    showToast('✅ จัดส่งสำเร็จ + แจ้ง LINE แล้ว');
+  }
+  document.getElementById('photo-ov').style.display='none';pendingPhotoId=null;pendingPhotoType='';currentPhotos=[];
+  saveCache();pushUpdate(q);updateQueueBadge();renderQueue();
+}
+
+// ===== QUEUE =====
+function editQueue(id){
+  var q=null;queues.forEach(function(x){if(x.id===id)q=x;});if(!q)return;
+  editingQueueId=id;billImages=[];
+  parsedBillData={billNo:q.billNo||'',custId:q.custId||'',custName:q.custName||'',phone:q.phone||'',address:q.custAddr||'',seller:q.seller||'',payStatus:q.payStatus||'ชำระแล้ว',items:q.items?JSON.parse(JSON.stringify(q.items)):[],totalWeight_kg:q.weightTons*1000,suggestedTruck:q.truckL&&q.truckL.indexOf('กระบะ')>=0?'pickup':'6wheel',delivProv:q.province||'',delivAmphoe:q.amphoe||'',delivTambon:q.tambon||'',manualTotal:q.sale||0,deliveryDate:q.deliveryDate||''};
+  document.getElementById('bill2-up').style.display='none';document.getElementById('bill2-grid').innerHTML='';document.getElementById('analyze-btn').style.display='none';
+  switchTab('bill');renderBillForm();
+}
+function cancelQueue(id){
+  if(!confirm('ยืนยันยกเลิกบิลนี้?'))return;
+  var bn='-',target=null;queues.forEach(function(q){if(q.id===id){q.status='cancelled';q.hist.push({s:'cancelled',t:new Date()});bn=q.billNo;target=q;}});
+  sendLine('❌ ยกเลิกบิล '+bn+'\nเหตุผล: ลูกค้าขอคืนเงิน');
+  saveCache();if(target)pushUpdate(target);updateQueueBadge();renderQueue();
+}
+function setQFilter(f){
+  qFilter=f;
+  ['all','waiting','loading','departed','delivered','cancelled'].forEach(function(s){var el=document.getElementById('qf-'+s);if(el)el.className='filter-btn'+(f===s?' active':'');});
+  renderQueue();
+}
+function renderQueue(){
+  var show=queues.filter(function(q){return qFilter==='all'?q.status!=='delivered'&&q.status!=='cancelled':(qFilter==='delivered'?q.status==='delivered':(qFilter==='cancelled'?q.status==='cancelled':q.status===qFilter));});
+  var grouped=show.reduce(function(a,q){var k=(q.province?q.province+' · ':'')+( q.amphoe||'ไม่ระบุ');if(!a[k])a[k]=[];a[k].push(q);return a;},{});
+  var el=document.getElementById('queue-list');if(!el)return;
+  if(!show.length){el.innerHTML='<div class="empty">ยังไม่มีคิว</div>';return;}
+  el.innerHTML=Object.keys(grouped).map(function(amp){return'<div style="margin-bottom:20px;"><div style="margin-bottom:8px;"><span class="amp-badge">'+esc(amp)+'<span style="margin-left:4px;background:#EEF4FF;color:#6B9FFF;border-radius:20px;padding:1px 8px;font-size:10px;">'+grouped[amp].length+'</span></span></div>'+grouped[amp].map(function(q){return renderCard(q);}).join('')+'</div>';}).join('');
+}
+function renderCard(q){
+  var cfg=ST[q.status]||ST.waiting;
+  var payStyle=q.payStatus==='ชำระแล้ว'?'background:#DCFCE7;color:#15803D':q.payStatus==='เก็บปลายทาง'?'background:#FEF9C3;color:#854D0E':'background:#FEE2E2;color:#991B1B';
+  var itemsHtml=q.items&&q.items.length?'<div style="background:#F5F7FA;border-radius:8px;padding:6px 10px;margin-bottom:8px;font-size:11px;color:#666;">'+q.items.slice(0,3).map(function(it){return esc(it.name)+' '+it.qty+' '+it.unit;}).join(' · ')+(q.items.length>3?' +'+(q.items.length-3)+' รายการ':'')+'</div>':'';
+  var billPhotos=q.billPhotos&&q.billPhotos.length?'<div style="margin-bottom:6px;"><p style="font-size:10px;color:#3366CC;font-weight:600;margin-bottom:3px;">📄 รูปบิล ('+q.billPhotos.length+')</p><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:3px;">'+q.billPhotos.slice(0,5).map(function(s){return'<img src="'+s+'" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px;"/>';}).join('')+'</div></div>':'';
+  var deptPhotos=q.departedPhotos&&q.departedPhotos.length?'<div style="margin-bottom:6px;"><p style="font-size:10px;color:#8B5CF6;font-weight:600;margin-bottom:3px;">📷 รูปออกจากร้าน ('+q.departedPhotos.length+')</p><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:3px;">'+q.departedPhotos.map(function(s){return'<img src="'+s+'" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px;"/>';}).join('')+'</div></div>':'';
+  var delPhotos=q.deliveredPhotos&&q.deliveredPhotos.length?'<div style="margin-bottom:6px;"><p style="font-size:10px;color:#10B981;font-weight:600;margin-bottom:3px;">📷 รูปถึงลูกค้า ('+q.deliveredPhotos.length+')</p><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:3px;">'+q.deliveredPhotos.map(function(s){return'<img src="'+s+'" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px;"/>';}).join('')+'</div></div>':'';
+  var truckInfo=q.truckPlate?'<div style="font-size:11px;color:#666;margin-bottom:4px;">🚗 '+esc(q.truckPlate)+' ('+esc(q.truckType)+') · ไมล์ก่อน: '+esc(q.mileBefore)+(q.mileAfter?' | หลัง: '+esc(q.mileAfter):'')+'</div>':'';
+  var crewInfo=q.crew&&q.crew.length?'<div style="font-size:11px;color:#666;margin-bottom:4px;">👥 '+q.crew.join(', ')+'</div>':'';
+  var delivDate=q.deliveryDate?'<div style="font-size:11px;color:#2255CC;margin-bottom:4px;">📅 วันจัดส่ง: '+q.deliveryDate+'</div>':'';
+  var steps=q.status!=='cancelled'?'<div class="status-steps">'+ST_ORDER.map(function(s){var sc=ST[s];var isA=q.status===s;var isDone=ST_ORDER.indexOf(s)<ST_ORDER.indexOf(q.status);return'<div class="status-step" style="background:'+(isDone||isA?sc.bg:'#F5F7FA')+';color:'+(isDone||isA?sc.c:'#ccc')+';border-color:'+(isDone||isA?sc.c:'#ddd')+';font-weight:'+(isA?700:500)+'" onclick="setStatus('+q.id+',\''+s+'\')">'+(isDone?'✓ ':isA?'● ':'')+(sc.l.length>6?sc.l.substring(0,6)+'…':sc.l)+'</div>';}).join('')+'</div>':'';
+  var doneTime='';if(q.status==='delivered'){var dh=q.hist.filter(function(h){return h.s==='delivered';});doneTime=dh.length?new Date(dh[0].t).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}):'';}
+  return'<div class="qcard'+(q.status==='cancelled'?' cancelled':'')+'">'
+    +'<div class="qhead"><div><div class="qname">'+esc(q.custName)+'</div><div class="qbill">บิล '+esc(q.billNo)+(q.custId?' · '+esc(q.custId):'')+'</div></div>'
+    +'<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">'+(q.status!=='cancelled'?'<button onclick="editQueue('+q.id+')" style="font-size:11px;padding:3px 8px;border-radius:8px;border:1px solid #6B9FFF;background:#EEF4FF;color:#3366CC;cursor:pointer;">✏️</button>':'')+'<span style="font-size:11px;padding:3px 9px;border-radius:20px;font-weight:500;border:1px solid '+cfg.c+';background:'+cfg.bg+';color:'+cfg.c+'">'+cfg.l+'</span></div></div>'
+    +(q.custAddr?'<div style="font-size:12px;color:#888;margin-bottom:3px;">'+esc(q.custAddr)+'</div>':'')
+    +(q.phone?'<div style="margin-bottom:6px;"><a href="tel:'+esc(q.phone)+'" style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#fff;background:#10B981;padding:5px 12px;border-radius:20px;text-decoration:none;font-weight:600;">📞 โทร</a></div>':'')
+    +delivDate
+    +'<div class="qmeta"><span>'+(q.tambon?'ต.'+q.tambon+(q.km?' · '+q.km+' กม.':''):'')+(q.truckL?' · '+q.truckL:'')+(q.weightTons>0?' · '+(q.weightTons*1000).toFixed(0)+' กก.':'')+'</span><div style="display:flex;gap:5px;align-items:center;">'+(q.payStatus?'<span class="pay-pill" style="'+payStyle+'">'+esc(q.payStatus)+'</span>':'')+'<span style="font-weight:600;font-size:13px;color:'+(q.fee>0?'#CC2222':'#1A7F4B')+'">'+(q.fee>0?q.fee.toLocaleString()+' ฿':'ฟรี')+'</span></div></div>'
+    +itemsHtml+billPhotos+truckInfo+crewInfo+steps+deptPhotos+delPhotos
+    +(q.status==='delivered'?'<div class="done-lbl">✓ จัดส่งเสร็จสิ้น · '+doneTime+'</div>':'')
+    +(q.status==='cancelled'?'<div style="font-size:12px;color:#EF4444;text-align:center;padding:4px 0;font-weight:500;">❌ ยกเลิกแล้ว</div>':'')
+    +(q.status!=='delivered'&&q.status!=='cancelled'?'<button class="btn-danger" onclick="cancelQueue('+q.id+')">ยกเลิกบิล (คืนเงิน)</button>':'')
+    +'</div>';
+}
+function setStatus(id,ns){
+  var q=null;queues.forEach(function(x){if(x.id===id)q=x;});if(!q||q.status==='cancelled')return;
+  if(q.status===ns||ST_ORDER.indexOf(ns)<ST_ORDER.indexOf(q.status))return;
+  if(ns==='departed'){openDep(id);return;}
+  if(ns==='delivered'){openDel(id);return;}
+  q.status=ns;q.hist.push({s:ns,t:new Date()});saveCache();pushUpdate(q);updateQueueBadge();renderQueue();
+}
+function updateQueueBadge(){
+  var n=queues.filter(function(q){return q.status!=='delivered'&&q.status!=='cancelled';}).length;
+  var b=document.getElementById('queue-badge');if(b){b.textContent=n;b.style.display=n>0?'flex':'none';}
+  var map={all:queues.filter(function(q){return q.status!=='delivered'&&q.status!=='cancelled';}).length,waiting:queues.filter(function(q){return q.status==='waiting';}).length,loading:queues.filter(function(q){return q.status==='loading';}).length,departed:queues.filter(function(q){return q.status==='departed';}).length,delivered:queues.filter(function(q){return q.status==='delivered';}).length,cancelled:queues.filter(function(q){return q.status==='cancelled';}).length};
+  var labels={all:'ทั้งหมด',waiting:'รอ',loading:'ขึ้นของ',departed:'ออกแล้ว',delivered:'ส่งแล้ว',cancelled:'ยกเลิก'};
+  Object.keys(map).forEach(function(f){var el=document.getElementById('qf-'+f);if(el)el.textContent=labels[f]+(map[f]>0?' ('+map[f]+')':'');});
+  renderQueue();
+}
+
+// ===== SUMMARY =====
+function renderSummary(){
+  var dateEl=document.getElementById('summary-date');if(!dateEl)return;
+  if(!dateEl.value)dateEl.value=new Date().toISOString().split('T')[0];
+  var sel=dateEl.value;
+  var dayQ=queues.filter(function(q){return q.createdAt&&new Date(q.createdAt).toISOString().split('T')[0]===sel;});
+  var delivered=dayQ.filter(function(q){return q.status==='delivered';});
+  var cancelled=dayQ.filter(function(q){return q.status==='cancelled';});
+  var pending=dayQ.filter(function(q){return q.status!=='delivered'&&q.status!=='cancelled';});
+  var totalSale=delivered.reduce(function(s,q){return s+(q.sale||0);},0);
+  var totalFee=delivered.reduce(function(s,q){return s+(q.fee||0);},0);
+  var totalWt=delivered.reduce(function(s,q){return s+(q.weightTons||0);},0);
+  var crewMap={};delivered.forEach(function(q){(q.crew||[]).forEach(function(c){if(!crewMap[c])crewMap[c]=0;crewMap[c]++;});});
+  var crewRows=Object.keys(crewMap).sort(function(a,b){return crewMap[b]-crewMap[a];}).map(function(c){return'<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:.5px solid #f0f0f0;"><span style="font-size:13px;">'+esc(c)+'</span><span style="font-size:13px;font-weight:600;">'+crewMap[c]+' บิล</span></div>';}).join('');
+  var billRows=delivered.map(function(q,i){var dh=q.hist.filter(function(h){return h.s==='delivered';});var t=dh.length?new Date(dh[0].t).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}):'';return'<div style="padding:8px 0;border-bottom:.5px solid #f0f0f0;"><div style="display:flex;justify-content:space-between;"><span style="font-size:13px;font-weight:500;">'+esc(q.custName)+'</span><span style="font-size:12px;color:#888;">'+t+'</span></div><div style="display:flex;justify-content:space-between;margin-top:2px;"><span style="font-size:12px;color:#666;">บิล '+esc(q.billNo)+' · '+(q.tambon||'-')+'</span><span style="font-size:12px;font-weight:600;color:#2255CC;">'+q.sale.toLocaleString()+' ฿</span></div></div>';}).join('');
+  var html='<div style="background:#EEF4FF;border:1.5px solid #6B9FFF;border-radius:12px;padding:14px;margin-bottom:14px;">'
+    +'<p style="font-size:11px;font-weight:600;color:#3366CC;text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px;">สรุป '+sel+'</p>'
+    +'<div class="grid2" style="gap:10px;margin-bottom:10px;">'
+    +'<div style="background:#fff;border-radius:10px;padding:10px;text-align:center;"><p style="font-size:11px;color:#888;margin-bottom:4px;">ส่งสำเร็จ</p><p style="font-size:22px;font-weight:700;color:#10B981;">'+delivered.length+'</p></div>'
+    +'<div style="background:#fff;border-radius:10px;padding:10px;text-align:center;"><p style="font-size:11px;color:#888;margin-bottom:4px;">รอดำเนินการ</p><p style="font-size:22px;font-weight:700;color:#F59E0B;">'+pending.length+'</p></div>'
+    +'<div style="background:#fff;border-radius:10px;padding:10px;text-align:center;"><p style="font-size:11px;color:#888;margin-bottom:4px;">ยกเลิก</p><p style="font-size:22px;font-weight:700;color:#EF4444;">'+cancelled.length+'</p></div>'
+    +'<div style="background:#fff;border-radius:10px;padding:10px;text-align:center;"><p style="font-size:11px;color:#888;margin-bottom:4px;">น้ำหนักรวม</p><p style="font-size:18px;font-weight:700;color:#2255CC;">'+(totalWt>0?totalWt.toFixed(1)+' ต.':'-')+'</p></div>'
+    +'</div>'
+    +'<div style="background:#fff;border-radius:10px;padding:10px;display:flex;justify-content:space-between;">'
+    +'<div style="text-align:center;flex:1;"><p style="font-size:11px;color:#888;margin-bottom:3px;">ยอดขายรวม</p><p style="font-size:16px;font-weight:700;">'+totalSale.toLocaleString()+' ฿</p></div>'
+    +'<div style="width:1px;background:#eee;"></div>'
+    +'<div style="text-align:center;flex:1;"><p style="font-size:11px;color:#888;margin-bottom:3px;">ค่าส่งรวม</p><p style="font-size:16px;font-weight:700;color:#CC2222;">'+totalFee.toLocaleString()+' ฿</p></div>'
+    +'</div></div>'
+    +(crewRows?'<div class="bill-card"><p style="font-size:12px;font-weight:600;color:#888;margin-bottom:8px;">👥 พนักงานส่งของ</p>'+crewRows+'</div>':'')
+    +(billRows?'<div class="bill-card"><p style="font-size:12px;font-weight:600;color:#888;margin-bottom:8px;">📋 บิลส่งสำเร็จ</p>'+billRows+'</div>':'<div class="empty">ยังไม่มีบิลส่งสำเร็จในวันนี้</div>');
+  var el=document.getElementById('summary-content');if(el)el.innerHTML=html;
+}
+function sendSummaryToLine(){
+  var sel=document.getElementById('summary-date').value||new Date().toISOString().split('T')[0];
+  var dayQ=queues.filter(function(q){return q.createdAt&&new Date(q.createdAt).toISOString().split('T')[0]===sel;});
+  var delivered=dayQ.filter(function(q){return q.status==='delivered';});
+  var cancelled=dayQ.filter(function(q){return q.status==='cancelled';});
+  var totalSale=delivered.reduce(function(s,q){return s+(q.sale||0);},0);
+  var totalFee=delivered.reduce(function(s,q){return s+(q.fee||0);},0);
+  var totalWt=delivered.reduce(function(s,q){return s+(q.weightTons||0);},0);
+  var crewMap={};delivered.forEach(function(q){(q.crew||[]).forEach(function(c){if(!crewMap[c])crewMap[c]=0;crewMap[c]++;});});
+  var msg='📊 สรุปการจัดส่ง '+sel+'\n━━━━━━━━━━━━━━━━'
+    +'\n✅ ส่งสำเร็จ: '+delivered.length+' บิล'
+    +'\n⏳ รอดำเนินการ: '+(dayQ.length-delivered.length-cancelled.length)+' บิล'
+    +'\n❌ ยกเลิก: '+cancelled.length+' บิล'
+    +'\n💰 ยอดขายรวม: '+totalSale.toLocaleString()+' ฿'
+    +'\n🚚 ค่าส่งรวม: '+totalFee.toLocaleString()+' ฿'
+    +'\n⚖️ น้ำหนักรวม: '+(totalWt>0?totalWt.toFixed(1)+' ตัน':'-')
+    +'\n👥 พนักงาน: '+Object.keys(crewMap).map(function(c){return c+'('+crewMap[c]+')';}).join(', ')
+    +'\n━━━━━━━━━━━━━━━━'
+    +'\n📋 รายการ:\n'+delivered.map(function(q,i){return(i+1)+'. '+q.custName+' บิล'+q.billNo+' '+q.sale.toLocaleString()+'฿';}).join('\n')
+    +'\n━━━━━━━━━━━━━━━━\nยิ่งเจริญ หนองหิน 🙏';
+  sendLine(msg);showToast('✅ ส่งสรุปไป LINE แล้ว');
+}
+
+// ===== SWITCH TAB =====
+function switchTab(id){
+  ['calc','bill','queue','summary'].forEach(function(t){
+    var p=document.getElementById('page-'+t),b=document.getElementById('tab-'+t);
+    if(p)p.style.display=t===id?'':'none';if(b)b.className='tab-btn'+(t===id?' active':'');
+  });
+  if(id==='queue')renderQueue();
+  if(id==='summary'){var d=document.getElementById('summary-date');if(d&&!d.value)d.value=new Date().toISOString().split('T')[0];renderSummary();}
+}
+</script>
+</body>
+</html>
